@@ -1,0 +1,161 @@
+library(readr)
+library(dplyr)
+library(ggplot2)
+
+set.seed(2024)
+dir.create("outputs", showWarnings = FALSE)  # folder pentru graficele exportate (infografic)
+
+
+## Se citesc datele
+
+a1 <- read_csv("../date/a1_cross_section.csv", show_col_types = FALSE)
+dim(a1)
+head(a1)
+
+
+## EDA
+
+summary(a1) # statistici descriptive
+
+colSums(is.na(a1)) #valori lipsa pe coloane
+
+# distribuția randamentului bursier
+ggplot(a1, aes(x = y_return)) +
+  geom_histogram(bins = 20, fill = "blue", color = "white") +
+  labs(title = "Randamentul bursier in 2024 (80 tari)",
+       x = "Randament anual (%)", y = "Numar de tari")
+ggsave("outputs/a1_hist_y_return.png", width = 7, height = 4, dpi = 150)
+
+# relatie dintre randament si stabilitate politica
+
+ggplot(a1, aes(x = pol_stab, y = y_return)) +
+  geom_point(alpha = 0.7) +
+  geom_smooth(method = "lm", se = FALSE, color = "darkred") +
+  labs(title = "Randament vs stabilitate politica",
+       x = "Stabilitate politica (WGI)", y = "Randament anual (%)")
+ggsave("outputs/a1_scatter_polstab.png", width = 7, height = 4, dpi = 150)
+
+# normalitatea randamentelor
+
+shapiro.test(a1$y_return)
+
+qqnorm(a1$y_return)
+qqline(a1$y_return, col = "red")
+
+cor(a1[, c("y_return", "pol_stab", "gdp_growth", "inflation", "gdp_pc")],
+    use = "pairwise.complete.obs")
+
+# Modelul de regresie liniara (OLS)
+
+# Y = randament bursier; X de interes = stabilitate politica; controale = macro
+m1 <- lm(y_return ~ pol_stab + gdp_growth + inflation + gdp_pc, data = a1)
+summary(m1)
+
+# Validarea ipotezelor modelului
+
+# Heteroscedasticitate (H0: varianța reziduurilor e constanta)
+lmtest::bptest(m1)
+
+# Multicoliniaritate (VIF > 10 = problema)
+car::vif(m1)
+
+# Normalitatea reziduurilor
+shapiro.test(residuals(m1))
+
+# Daca bptest da p < 0.05 -> erori standard ROBUSTE:
+lmtest::coeftest(m1, vcov = sandwich::vcovHC(m1, type = "HC1"))
+
+# Extinderea modelului
+
+# log pe PIB/locuitor: o creștere relativa conteaza, nu una absoluta de 1 USD
+a1 <- a1 %>% mutate(log_gdp_pc = log(gdp_pc))
+m2 <- lm(y_return ~ pol_stab + gdp_growth + inflation + log_gdp_pc, data = a1)
+summary(m2)
+
+# comparam modelele (AIC mai mic = mas compenseaza potrivire si complexitate)
+AIC(m1, m2)
+
+# semnificativ? verificam si robustetea fara Argentina
+m2b <- lm(y_return ~ pol_stab + gdp_growth + inflation + log_gdp_pc,
+          data = filter(a1, country_iso3 != "ARG"))
+lmtest::coeftest(m2b, vcov = sandwich::vcovHC(m2b, type = "HC1"))
+
+# Evaluare predictiva (train/test)
+
+set.seed(2024)  # reproductibilitate
+
+# impartim cele 80 de tari: 70% pentru antrenare, 30% pentru testare
+idx_train <- sample(1:nrow(a1), size = round(0.7 * nrow(a1)))
+train <- a1[idx_train, ]
+test  <- a1[-idx_train, ]
+
+# antrenam OLS pe train si prezicem pe test (tari pe care modelul NU le-a vazut)
+m_ols <- lm(y_return ~ pol_stab + gdp_growth + inflation + log_gdp_pc, data = train)
+pred_ols <- predict(m_ols, newdata = test)
+
+# metrici de eroare
+rmse <- function(real, pred) sqrt(mean((real - pred)^2))
+mae  <- mean(abs(test$y_return - pred_ols))
+c(RMSE = rmse(test$y_return, pred_ols), MAE = mae)
+
+# Regularizare: Ridge, Lasso, Elastic Net
+library(glmnet)
+
+form <- y_return ~ pol_stab + gdp_growth + inflation + log_gdp_pc
+x_train <- model.matrix(form, data = train)[, -1]
+x_test  <- model.matrix(form, data = test)[, -1]
+y_train <- train$y_return
+
+set.seed(2024)
+cv_ridge <- cv.glmnet(x_train, y_train, alpha = 0)    # Ridge (L2)
+cv_lasso <- cv.glmnet(x_train, y_train, alpha = 1)    # Lasso (L1)
+cv_enet  <- cv.glmnet(x_train, y_train, alpha = 0.5)  # Elastic Net
+
+# predictii pe test
+pred_ridge <- predict(cv_ridge, newx = x_test, s = "lambda.min")
+pred_lasso <- predict(cv_lasso, newx = x_test, s = "lambda.min")
+pred_enet  <- predict(cv_enet,  newx = x_test, s = "lambda.min")
+
+# comparatie RMSE pe acelasi set de test
+c(OLS = rmse(test$y_return, pred_ols),
+  Ridge = rmse(test$y_return, pred_ridge),
+  Lasso = rmse(test$y_return, pred_lasso),
+  ElasticNet = rmse(test$y_return, pred_enet))
+
+# ce coeficienti pastreaza Lasso? (cei adusi la 0 au fost eliminati)
+coef(cv_lasso, s = "lambda.min")
+
+# k-fold CV pentru OLS (comparatie corecta cu ML)
+
+set.seed(2024)
+k <- 10
+folds <- sample(rep(1:k, length.out = nrow(a1)))   # eticheta fiecare tari cu un fold
+
+rmse_cv <- sapply(1:k, function(i) {
+  tr <- a1[folds != i, ]      # antrenare pe 9 fold-uri
+  te <- a1[folds == i, ]      # test pe fold-ul i
+  m  <- lm(form, data = tr)
+  sqrt(mean((te$y_return - predict(m, newdata = te))^2))
+})
+rmse_cv          # eroarea pe fiecare fold
+mean(rmse_cv)    # eroarea medie = estimarea stabila
+
+
+# 8. Scenariu de prognoza
+
+# valoarea tipica (baseline) a variabilelor explicative
+# (medianele sunt mai robuste la outlieri decat mediile, ex. inflatia Argentinei)
+baseline <- data.frame(
+  pol_stab    = median(a1$pol_stab),
+  gdp_growth  = median(a1$gdp_growth),
+  inflation   = median(a1$inflation),
+  log_gdp_pc  = median(a1$log_gdp_pc)
+)
+
+# scenariu: stabilitatea politica creste cu 0.5 puncte, restul raman la medie
+scenariu <- baseline
+scenariu$pol_stab <- baseline$pol_stab + 0.5
+
+# prognoza cu interval de incredere 95%
+predict(m2, newdata = baseline, interval = "confidence")
+predict(m2, newdata = scenariu, interval = "confidence")

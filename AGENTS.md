@@ -21,8 +21,8 @@
 | `Aplicatie2/README.md` | Ghid A2 — cele 6 specificații oficiale (BP-LM, Hausman, FE, erori clusterizate) |
 | `cerinte econoemtrie 2026-2027.pdf` | Cerințele oficiale (sursa de adevăr pentru livrabile) |
 | `date/` *(de creat)* | `raw/`, `panel_master.csv`, `a1_cross_section.csv`, `a2_panel.csv`, `DICTIONAR_DATE.md` |
-| `script.R` *(de creat)* | Scriptul R comentat, reproductibil |
-| `outputs/` *(de creat)* | Grafice PNG + tabele exportate din R pentru infografic |
+| `Aplicatie1/script.R` (+ `Aplicatie2/script.R`) | Scriptul R comentat, reproductibil |
+| `Aplicatie1/outputs/` | Grafice PNG + tabele exportate din R pentru infografic |
 | `infografic/` *(de creat)* | Infograficul PDF final + Anexa 1 completată |
 | `context/` *(gitignored)* | Dump-uri brute ale sesiunilor anterioare + textul cerințelor extras din PDF |
 

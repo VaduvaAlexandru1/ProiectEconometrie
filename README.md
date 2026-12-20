@@ -15,8 +15,8 @@
 | [Aplicatie2/README.md](Aplicatie2/README.md) | ✅ actualizat | Ghid Aplicația 2 — regresie pe date panel (6 cerințe PDF) |
 | [cerinte econoemtrie 2026-2027.pdf](cerinte%20econoemtrie%202026-2027.pdf) | 📄 sursă oficială | Cerințe oficiale, reguli AI, Anexa 1 |
 | `date/` | ✅ creat 20 dec 2026 | Date brute (`raw/`), CSV-uri curate (master / A1 / A2), dicționar + colector |
-| `script.R` *(sau `Aplicatie1/` + `Aplicatie2/`)* | ⬜ de creat | Script R comentat, complet reproductibil cap-coadă |
-| `outputs/` | ⬜ de creat | Grafice PNG și tabele exportate din R pentru infografic |
+| `Aplicatie1/script.R` *(+ `Aplicatie2/script.R` pentru A2)* | ✅ A1 creat | Script R comentat, complet reproductibil cap-coadă |
+| `Aplicatie1/outputs/` | ✅ A1 creat | Grafice PNG și tabele exportate din R pentru infografic |
 | `infografic/` | ⬜ de creat | Infograficul PDF final (A4/A3) + Anexa 1 completată |
 
 ---

@@ -4,3 +4,5 @@ context/
 # Fișiere temporare
 *.tmp
 __pycache__/
+.Rproj.user
+.Rhistory

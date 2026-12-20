@@ -92,3 +92,21 @@ Toate cele **6 secțiuni** cerute de [cerinte econoemtrie 2026-2027.pdf](../ceri
 - Cum interpretăm fiecare coeficient și testele de validare (BP, VIF, Jarque–Bera);
 - De ce Ridge/Lasso pot avea RMSE diferit față de OLS și ce pierdem/câștigăm (interpretabilitate vs bias-variance trade-off);
 - De ce la N = 80 adăugăm k-fold CV pe lângă splitul 70/30.
+
+---
+
+## Concluzii A1 (după analiza pe datele din `date/a1_cross_section.csv`)
+
+**Rezultate empirice (80 țări, 2024):**
+- **Randamentele nu sunt Gauss-iene**: histogramă asimetrică, coadă lungă (de la −31% Brazilia la +74% Kenya), QQ-plot cu abateri la capete, Shapiro–Wilk pe reziduuri p = 0.002 → cozi groase.
+- **OLS explică foarte puțin**: R² = 7.8% (ajustat 2.9%), niciun coeficient semnificativ, test F p = 0.19. `pol_stab` are semn negativ (−4.3) dar p = 0.25 → nu susținem că riscul politic mișcă randamentele.
+- **Diagnostice**: heteroscedasticitate (Breusch–Pagan p = 0.0002 → erori HC1), fără multicoliniaritate (VIF < 1.6), reziduuri nenormale.
+- **Fragilitate demonstrată**: cu erori robuste inflația părea semnificativă (p = 0.03), dar la eliminarea Argentinei devine nesemnificativă (p = 0.76) → un singur outlier schimba concluzia.
+- **Putere predictivă nulă**: test RMSE = 19.3 vs σ ≈ 20.3; 10-fold CV RMSE mediu = 20.4 (fold-uri între 10.8 și 29.3). Lasso aduce toți coeficienții la 0; Ridge/Lasso/Elastic Net (RMSE ≈ 20.1) nu bat OLS semnificativ.
+
+**Interpretare (semnal vs zgomot):** variația randamentelor între țări e dominată de componenta neexplicată; semnalele macro observabile explică sub o zecime, iar modelele ML nu găsesc structură previzibilă. Rezultatul susține **ipoteza zgomotului agregat**, nu pe cea de semnal puternic.
+
+**Limite:** N = 80 și un singur an (putere mică), model liniar, proxy-uri pentru încredere (ESI doar UE, EPU 19 țări, dobânda aproape inutilizabilă), posibilă endogeneitate și variabile omise (evaluare, compoziție sectorială, curs valutar, șocuri globale).
+
+**Formulare pentru infografic:**
+> „În 2024, randamentul bursier al celor 80 de țări nu e explicat semnificativ de stabilitatea politică sau de controalele macro (R² ≈ 8%). Regularizarea (Ridge/Lasso/Elastic Net) nu îmbunătățește predicția față de medie (RMSE ≈ 20 ≈ σ), iar distribuția randamentelor are cozi mai groase decât Gauss. Rezultatele sunt consistente cu ipoteza zgomotului agregat; diferențele între țări rămân în mare parte neexplicate de semnalele observabile."
