@@ -183,3 +183,60 @@ m_epu <- lm(y_return ~ epu + pol_stab + gdp_growth + inflation + log_gdp_pc,
             data = a1_epu)
 summary(m_epu)
 lmtest::coeftest(m_epu, vcov = sandwich::vcovHC(m_epu, type = "HC1"))
+
+## 11. Dummy UE si termeni de interactiune
+
+# lista tarilor UE-27 (pentru dummy)
+eu_iso3 <- c("AUT", "BEL", "BGR", "HRV", "CYP", "CZE", "DNK", "EST", "FIN", "FRA",
+             "DEU", "GRC", "HUN", "IRL", "ITA", "LVA", "LTU", "LUX", "MLT", "NLD",
+             "POL", "PRT", "ROU", "SVK", "SVN", "ESP", "SWE")
+a1 <- a1 %>% mutate(dummy_ue = as.integer(country_iso3 %in% eu_iso3))
+table(a1$dummy_ue)
+
+# dummy in model: difera randamentul mediu UE vs non-UE (toate celelalte constante)?
+m_ue <- lm(y_return ~ pol_stab + dummy_ue + gdp_growth + inflation + log_gdp_pc,
+           data = a1)
+summary(m_ue)
+
+# interactiune: efectul ESI depinde de stabilitatea politica? (doar tari UE cu ESI)
+m_inter <- lm(y_return ~ esi * pol_stab + gdp_growth + inflation + log_gdp_pc,
+              data = a1_esi)
+summary(m_inter)
+lmtest::coeftest(m_inter, vcov = sandwich::vcovHC(m_inter, type = "HC1"))
+
+## 12. Metrici suplimentare pe setul de test (MAPE, R2 out-of-sample)
+
+# ATENTIE: Y are valori negative si aproape de 0 -> MAPE e instabil/nedefinit semantic;
+# il raportam pentru cerinta, dar il interpretam cu prudenta
+mape    <- mean(abs((test$y_return - pred_ols) / test$y_return)) * 100
+r2_test <- 1 - sum((test$y_return - pred_ols)^2) /
+               sum((test$y_return - mean(test$y_return))^2)
+c(RMSE = rmse(test$y_return, pred_ols), MAE = mae, MAPE = mape, R2_test = r2_test)
+
+## 13. Grafice suplimentare EDA
+
+# boxplot: evidentiaza valorile extreme
+ggplot(a1, aes(y = y_return)) +
+  geom_boxplot(fill = "lightblue") +
+  labs(title = "Boxplot - randamentul bursier 2024", y = "Randament anual (%)", x = NULL)
+ggsave("outputs/a1_boxplot_y.png", width = 5, height = 4, dpi = 150)
+
+# matricea de corelatii ca heatmap (fara pachet suplimentar)
+cor_m <- cor(a1[, c("y_return", "pol_stab", "gdp_growth", "inflation", "gdp_pc")],
+             use = "pairwise.complete.obs")
+ggplot(as.data.frame(as.table(cor_m)), aes(Var1, Var2, fill = Freq)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = round(Freq, 2))) +
+  scale_fill_gradient2(low = "steelblue", mid = "white", high = "firebrick",
+                       midpoint = 0, name = "r") +
+  labs(title = "Matricea de corelatii", x = NULL, y = NULL) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+ggsave("outputs/a1_corr_heatmap.png", width = 6, height = 5, dpi = 150)
+
+## 14. Diagnostic reziduuri (m1)
+
+png("outputs/a1_residuals_m1.png", width = 1200, height = 1000, res = 150)
+par(mfrow = c(2, 2))
+plot(m1)
+par(mfrow = c(1, 1))
+dev.off()

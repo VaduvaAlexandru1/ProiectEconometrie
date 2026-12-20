@@ -107,6 +107,8 @@ Toate cele **6 secțiuni** cerute de [cerinte econoemtrie 2026-2027.pdf](../ceri
   - **ESI** (26 țări UE): corelație +0.24, dar coeficient 0.028 (p = 0.97), R² ajustat −5.7% → zero putere explicativă;
   - **EPU** (19 țări): corelație +0.06 (contrar semnului așteptat), coeficient 0.026 (p = 0.50), R² ajustat 4% → nimic;
   - nici încrederea (ESI), nici incertitudinea (EPU) nu schimbă concluzia: rezultatul de zgomot e robust și aici (N mic → „nu găsim dovezi de semnal", nu „am dovedit absența").
+- **Dummy UE și interacțiune**: dummy UE = −2.64 (p = 0.63) → fără diferență semnificativă UE vs non-UE; interacțiunea `esi × pol_stab` = 2.26 (p = 0.23; HC1: 0.16), R² ajustat −2.7% → efectul încrederii nu depinde semnificativ de stabilitatea politică.
+- **Metrici pe setul de test**: MAPE = 101.6% (instabilă — Y are valori negative și aproape de 0, deci se interpretează cu prudență), R² out-of-sample = 0.045.
 
 **Interpretare (semnal vs zgomot):** variația randamentelor între țări e dominată de componenta neexplicată; semnalele macro observabile explică sub o zecime, iar modelele ML nu găsesc structură previzibilă. Rezultatul susține **ipoteza zgomotului agregat**, nu pe cea de semnal puternic.
 
