@@ -2,51 +2,84 @@
 
 ## Scop
 
-Analizăm **evoluția în timp, în aceeași țară**, a relației dintre performanța bursieră, încrederea investitorilor și riscul politic. Panelul rezolvă ce nu poate A1: șocurile comune în timp și caracteristicile fixe ale țărilor.
+Analizăm **evoluția în timp, în aceeași țară**, a relației dintre performanța bursieră, încrederea investitorilor și riscul politic. Panelul rezolvă două limitări majore ale Aplicației 1:
+1. **caracteristicile fixe ale fiecărei țări** (absorbite de efectele fixe de țară — *entity FE*);
+2. **șocurile globale comune** (ex. COVID-19 în 2020, inflația / războiul în 2022, absorbite de efectele fixe de timp — *time FE*).
 
-## Structură panel
+---
 
-- **Unități (i):** ≈ 35–40 țări.
-- **Timp (t):** 2015–2024 (10 ani) → panel echilibrat / aproape echilibrat.
-- **Observații:** ~350–400.
+## Structura panelului
 
-## Variabile
+- **Unități (i):** aceleași ≈ 35–40 țări ca în A1 *(sau sub-eșantion documentat dacă se include EPU/ESI)*.
+- **Timp (t):** **2015–2024** (10 ani; alternativ **2014–2023** dacă 2024 are goluri majore în World Bank).
+- **Observații:** ~300–400 observații (panel echilibrat sau aproape echilibrat — verificat și documentat explicit).
 
-Aceleași variabile de bază ca în A1:
+---
 
-| Tip | Variabilă |
-|---|---|
-| Y | randament anual indice bursier / volatilitate |
-| X interes | încredere (ESI), stabilitate politică (WGI), EPU |
-| Controale | creștere PIB, inflație, șomaj, rata dobânzii |
-| Transformări | logaritmare, standardizare, X laggat (pentru cauzalitate inversă) |
+## Variabile și transformări
 
-## Pași metodologici
+| Tip | Variabilă | Sursă / Cod | Status |
+|---|---|---|---|
+| **Y** | Randament anual indice bursier (% YoY) | World Bank `GFDD.OM.02` / Yahoo Finance | ✅ verificat *(ROU de completat)* |
+| **X interes** | Stabilitate politică (WGI) | World Bank `GV.POLI.ST.ES` | ✅ verificat |
+| **X interes** | Încredere consumatori / ESI | Eurostat (`eurostat`) / OECD CCI | ⬜ de verificat |
+| **X interes** | Incertitudine politică economică (EPU) | `policyuncertainty.com` (`All_Country_Data.xlsx`) | ✅ ~21 țări (robustețe) |
+| **Control** | Creștere PIB (% anual) | World Bank `NY.GDP.MKTP.KD.ZG` | ✅ verificat |
+| **Control** | Inflație (% anual, CPI) | World Bank `FP.CPI.TOTL.ZG` | ✅ verificat |
+| **Control** | Șomaj (% total) | World Bank `SL.UEM.TOTL.NE.ZS` | ✅ verificat |
+| **Control** | PIB / locuitor (USD) | World Bank `NY.GDP.PCAP.CD` | ✅ verificat |
+| **Control** | Rata dobânzii (%) | World Bank `FR.INR.LEND` *(lipsește UE)* | ⚠️ de completat pentru UE |
+| **Transformări** | Logaritmare, standardizare, **X lăgat (`lag 1`, t−1)** | Calculat reproductibil în script R | ⬜ de implementat |
 
-1. **Configurare panel:** structură `i × t`, verificare valori lipsă și echilibru.
-2. **Specificare model:** ecuație cu Y, X de interes și controale; justificare economică.
-3. **Alegere FE vs RE:**
-   - test Hausman (FE vs RE);
-   - eventual test Breusch–Pagan LM (RE vs pooled OLS).
-4. **Estimare model adecvat:**
-   - FE cu efecte fixe de țară **și de timp** (absorb șocurile politice comune);
-   - erori standard clusterizate pe țară.
-5. **Teste pe reziduuri (opțional):** heteroscedasticitate, autocorelare, normalitate.
-6. **Interpretare:** coeficienți în interiorul țării (within), semn și magnitudine economică.
-7. **Scenarii de prognoză (opțional):** variație a încrederii / riscului politic → impact estimat pe Y.
+> **De ce `X lăgat (t−1)`?** Pentru a reduce riscul de **cauzalitate inversă / endogeneitate** (încrederea și randamentul se pot influența reciproc în același an).
 
-## Rezultat așteptat
+---
 
-- efect within al încrederii și riscului politic asupra performanței bursiere;
-- separarea clară între „efect de țară” (FE) și „efect de moment” (FE timp);
-- validare/invalidare a ideii că pattern-urile sunt doar zgomot.
+## Cerințele oficiale din PDF și pașii în R
 
-## Pachete R sugerate
+Toate cele **6 specificații** cerute de [cerinte econoemtrie 2026-2027.pdf](../cerinte%20econoemtrie%202026-2027.pdf):
 
-`plm`, `lmtest`, `sandwich`, `clubSandwich`, `dplyr`, `ggplot2`, `stargazer` / `modelsummary`.
+1. **Configurarea setului de date panel**
+   - Structură lungă `i × t` (`plm::pdata.frame`).
+   - Verificare echilibru (`is.pbalanced()`), duplicate, valori lipsă pe țară/an, statistici descriptive (*between* vs *within*).
+2. **Definirea modelului și specificarea variabilelor**
+   - Ecuația panel (cu indicii `i` și `t`, efect de țară `α_i`, efect de timp `λ_t`, eroare `ε_{it}`).
+   - Justificare economică pentru fiecare variabilă și transformare (inclusiv `lag 1` ca robustețe).
+3. **Testarea alegerii modelului: Pooled OLS vs RE vs FE**
+   - **Test F pentru efecte individuale** (`plm::pFtest`: FE vs Pooled OLS).
+   - **Test Breusch–Pagan LM** (`plm::plmtest`: RE vs Pooled OLS).
+   - **Test Hausman** (`plm::phtest`: **FE vs RE** — respingerea H₀ indică folosirea FE).
+4. **Estimarea modelului adecvat**
+   - Estimare model ales (așteptat: **FE cu efecte fixe de țară și de timp**, *two-ways*, folosind `plm(..., effect = "twoways", model = "within")`).
+   - **Erori standard clusterizate pe țară** (`vcovHC` / `clubSandwich::vcovCR`), pentru robustețe la heteroscedasticitate și autocorelare în interiorul țării.
+   - *(Opțional)* Teste pe reziduuri: heteroscedasticitate (`lmtest::bptest`), autocorelare serială (`plm::pbgtest`), dependență transversală (`plm::pcdtest`), normalitate.
+   - *(Opțional)* Scenariu de prognoză (*what-if* pe modificarea încrederii sau a stabilității politice).
+5. **Interpretarea econometrică și economică**
+   - Interpretarea corectă a coeficienților **within** (ce se schimbă în *aceeași* țară când X crește cu 1 unitate, menținând restul constant).
+   - Semn, magnitudine economică, semnificație statistică, R² *within* și testarea ipotezelor.
+   - Comparație clară **FE vs RE vs Pooled OLS** într-un singur tabel (`modelsummary` / `stargazer`).
+6. **Secțiune de discuții și validare cu literatura**
+   - Compararea rezultatelor cu ipotezele inițiale, cu **Aplicația 1** și cu literatura recentă (ultimii 5 ani).
+   - Separarea dintre *efectul de țară* și *efectul de moment* + argumentul „semnal vs zgomot agregat”.
+   - Limitări (endogeneitate reziduală, T = 10 ani scurt, proxy pentru sentiment) și direcții viitoare (ex. panel dinamic GMM, date lunare/trimestriale).
 
-## Livrabile
+---
 
-- secțiunea A2 din infografic (tabel FE/RE, test Hausman, grafice evoluție);
-- secțiunea A2 din scriptul R, comentată și reproductibilă;
-- extrasul panel (CSV lung: țară, an, variabile).
+## Pachete R necesare
+
+`plm`, `lmtest`, `sandwich`, `clubSandwich`, `dplyr`, `tidyr`, `readr`, `ggplot2`, `modelsummary` *(sau `stargazer`)*.
+
+---
+
+## Livrabile A2 (checklist)
+
+- [ ] Extrasul panel lung `date/a2_panel.csv` + documentarea în `date/DICTIONAR_DATE.md`
+- [ ] Secțiunea A2 din scriptul R, comentată și complet reproductibilă
+- [ ] Grafice PNG (evoluție în timp, comparație *between* vs *within*) și tabel comparativ Pooled / RE / FE în `outputs/`
+- [ ] Secțiunea A2 integrată în infograficul PDF final
+
+### Ce trebuie să putem explica la verificarea orală (30p)
+- Diferența dintre interpretarea *cross-sectional* (A1) și *within* (A2);
+- Ce spune concret **testul Hausman** și **testul Breusch–Pagan LM** (ipoteza nulă H₀ și decizia);
+- Ce absorb **efectele fixe de țară** vs **efectele fixe de timp**;
+- De ce folosim **erori clusterizate pe țară** și **X lăgat (`lag 1`)**.

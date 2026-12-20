@@ -2,45 +2,93 @@
 
 ## Scop
 
-Explicăm **de ce diferă performanța bursieră între țări** într-un singur an (ex. 2024), folosind încrederea investitorilor, riscul politic și controale macro. Apoi comparăm modelul econometric clasic cu modele ML (regularizate), pentru a evidenția diferența explicativ vs predictiv.
+Explicăm **de ce diferă performanța bursieră între țări** într-un singur an (ex. **2024**, sau ultimul an cu date complete), folosind încrederea investitorilor, riscul politic și controale macroeconomice. Apoi comparăm modelul econometric clasic (OLS) cu modele de regularizare ML, pentru a evidenția diferența dintre **scopul explicativ** și **scopul predictiv**.
 
-## Eșantion
+---
 
-- **Unitate:** țară (≈ 35–40 țări OECD/UE), **sau** acțiune individuală (N mare), dacă vrei putere statistică mai mare.
-- **Moment:** un an reprezentativ (eventual media ultimilor 2–3 ani pentru stabilitate).
-- **Split:** train / test (ex. 70/30) pentru evaluare în afara eșantionului.
+## Decizii de eșantion (fixate pentru claritate)
 
-## Variabile
+- **Unitate de analiză:** **țară** (≈ 35–40 țări OECD/UE și piețe majore) — coerent cu sursele macro (World Bank, WGI, EPU).
+- **Perioadă:** un singur an (**2024**; dacă există goluri semnificative în World Bank, folosim **2023** și documentăm decizia; opțional menționăm robustețe cu media pe 2–3 ani).
+- **Sub-eșantion EPU:** cum EPU (`policyuncertainty.com`) acoperă doar ~21 țări, îl includem fie ca **analiză de robustețe** separată, fie documentăm clar intersecția de țări.
+- **Evaluare în afara eșantionului:** split **train / test (70/30)** + **k-fold cross-validation** *(esențial pentru că la N ≈ 35–40 setul de testare are doar ~10–12 țări, deci un singur split este fragil)*.
 
-| Tip | Variabilă |
-|---|---|
-| Y | randament anual indice bursier / volatilitate realizată |
-| X interes | încredere consumatori (ESI), stabilitate politică (WGI), EPU |
-| Controale | creștere PIB, inflație, șomaj, rata dobânzii |
-| Dummy | criză, an electoral, regiune |
+---
 
-## Pași metodologici
+## Variabile și surse
 
-1. **EDA:** descriptive, histograme, matrice de corelații, valori extreme.
-2. **Diagnostic „Gauss”:** teste de normalitate pe randamente și reziduuri (Jarque–Bera, Shapiro), discuție random walk / EMH.
-3. **Model OLS multiplu:** estimare, interpretare economică a coeficienților.
-4. **Validare:** semnificație parametri, R² ajustat, teste ipoteze clasice (heteroscedasticitate, multicoliniaritate/VIF, normalitate reziduuri) + corecții (erori robuste).
-5. **Evaluare predictivă:** RMSE, MAE, MAPE, R² ajustat pe setul de test.
-6. **Extinderi:** formă log-log / polinomială, dummy, termeni de interacțiune (ex. încredere × stabilitate politică).
-7. **Regularizare + ML:** Ridge, Lasso, Elastic Net; opțional Random Forest / Gradient Boosting.
-8. **Comparație:** model econometric optim vs modele ML; discuție interpretabilitate vs acuratețe.
+| Tip | Variabilă | Sursă / Cod | Status |
+|---|---|---|---|
+| **Y** | Randament anual indice bursier (% YoY) | World Bank `GFDD.OM.02` / Yahoo Finance | ✅ verificat *(ROU lipsă în `GFDD.OM.02` și `^BVB` → alternativă BET)* |
+| **X interes** | Stabilitate politică (WGI) | World Bank `GV.POLI.ST.ES` | ✅ verificat |
+| **X interes** | Încredere consumatori / ESI | Eurostat (`eurostat`) / OECD CCI | ⬜ de verificat |
+| **X interes** | Incertitudine politică economică (EPU) | `policyuncertainty.com` (`All_Country_Data.xlsx`) | ✅ ~21 țări (robustețe) |
+| **Control** | Creștere PIB (% anual) | World Bank `NY.GDP.MKTP.KD.ZG` | ✅ verificat |
+| **Control** | Inflație (% anual, CPI) | World Bank `FP.CPI.TOTL.ZG` | ✅ verificat |
+| **Control** | Șomaj (% total) | World Bank `SL.UEM.TOTL.NE.ZS` | ✅ verificat |
+| **Control** | PIB / locuitor (USD) | World Bank `NY.GDP.PCAP.CD` | ✅ verificat |
+| **Control** | Rata dobânzii (%) | World Bank `FR.INR.LEND` *(lipsește UE)* | ⚠️ de completat pentru UE |
+| **Dummy** | Regiune / UE vs non-UE, an electoral | Construit în script R | ⬜ de creat |
 
-## Rezultat așteptat
+*Transformări documentate:* logaritmare (unde are sens economic, ex. `log(PIB/locuitor)`), standardizare (z-score) pentru Ridge/Lasso/Elastic Net, tratarea explicită a valorilor lipsă și a outlierilor.
 
-- coeficienți semnificativi și cu semn economic plauzibil pentru încredere / stabilitate politică;
-- o parte din variație rămâne neexplicată → argument pentru „zgomot agregat” (pattern emergent), nu neapărat semnal emoțional.
+---
 
-## Pachete R sugerate
+## Cerințele oficiale din PDF și pașii în R
 
-`readxl`, `dplyr`, `ggplot2`, `corrplot`, `lmtest`, `sandwich`, `car`, `glmnet`, `randomForest`, `caret` / `tidymodels`, `moments`, `tseries`.
+Toate cele **6 secțiuni** cerute de [cerinte econoemtrie 2026-2027.pdf](../cerinte%20econoemtrie%202026-2027.pdf):
 
-## Livrabile
+1. **Fundamentare teoretică și contextualizare**
+   - 5–10 articole științifice recente (**ultimii 5 ani**) pe legătura dintre încredere, risc politic/EPU și performanța bursieră.
+   - Traducerea relațiilor teoretice în ecuația empirică și motivarea extinderii cu ML.
+2. **Analiza exploratorie a datelor (EDA)**
+   - Descrierea variabilelor (definiții, unități, surse, periodicitate).
+   - Statistici descriptive, histograme, boxplot-uri (valori extreme), matrice de corelații (`corrplot`).
+   - Documentarea tuturor transformărilor aplicate.
+   - **Split train/test (70/30)** + **diagnostic „Gauss”** (Jarque–Bera, Shapiro–Wilk pe randamente și reziduuri; discuție scurtă random walk / EMH).
+   - *(Opțional)* PCA sau clustering (K-Means / ierarhic).
+3. **Modelare econometrică clasică (OLS)**
+   - Estimare modele de regresie multiplă (`lm()`) + interpretare economică a coeficienților.
+   - Validare: semnificația parametrilor (t, F), R² ajustat, heteroscedasticitate (`lmtest::bptest`), multicoliniaritate (`car::vif`), normalitatea reziduurilor (`shapiro.test`, `moments::jarque.test`).
+   - Corecții: erori standard robuste (`sandwich::vcovHC` + `lmtest::coeftest`).
+   - Alegerea modelului optim + evaluare pe setul de test: **RMSE, MAE, MAPE, R² ajustat**.
+4. **Extinderea modelului și scenariu de prognoză**
+   - Formă funcțională alternativă (log-log / polinomială), variabile dummy și termeni de interacțiune (ex. *încredere × stabilitate politică*).
+   - Evidențierea beneficiilor transformărilor + **1 scenariu concret de prognoză** pe modelul optim (cu ipotezele de lucru explicate clar).
+5. **Regularizare și integrarea tehnicilor ML**
+   - **Ridge, Lasso și Elastic Net** (`glmnet` cu `cv.glmnet`).
+   - Tabel comparativ: **model econometric optim vs Ridge vs Lasso vs Elastic Net** (RMSE, MAE, R² ajustat).
+   - Discuție explicită: modele **explicative** (interpretabilitatea coeficienților, inferență) vs modele **predictive** (acuratețe out-of-sample, reducerea varianței).
+   - *(Opțional)* Random Forest / Gradient Boosting / SVR.
+6. **Discuții și validarea rezultatelor**
+   - Compararea rezultatelor cu ipotezele inițiale și cu literatura recentă.
+   - Convergențe și discrepanțe între OLS și ML.
+   - Limitări (N mic, proxy de emoție, endogeneitate) și direcții viitoare de cercetare.
 
-- secțiunea A1 din infografic (grafice + tabel coeficienți + comparație modele);
-- secțiunea A1 din scriptul R, comentată și reproductibilă;
-- extrasul de date folosit (CSV).
+---
+
+## Rezultat așteptat (legat de tema proiectului)
+
+- Dacă încrederea / stabilitatea politică au coeficienți semnificativi și cu semn economic plauzibil → argument pentru componenta de **semnal**.
+- Partea importantă din variație rămasă neexplicată → argument pentru **zgomot agregat** (pattern emergent, nu doar sentiment/politică).
+
+---
+
+## Pachete R necesare
+
+`dplyr`, `tidyr`, `readr`, `ggplot2`, `corrplot`, `lmtest`, `sandwich`, `car`, `glmnet`, `caret` *(sau `tidymodels`)*, `moments`, `tseries`, `modelsummary` *(sau `stargazer`)*; opțional: `randomForest`, `xgboost`.
+
+---
+
+## Livrabile A1 (checklist)
+
+- [ ] Extrasul de date `date/a1_cross_section.csv` + documentarea surselor în `date/DICTIONAR_DATE.md`
+- [ ] Secțiunea A1 din scriptul R, comentată și complet reproductibilă
+- [ ] Grafice PNG și tabele în `outputs/` (EDA, corelații, diagnostic reziduuri, comparație OLS vs ML, scenariu prognoză)
+- [ ] Secțiunea A1 integrată în infograficul PDF final
+
+### Ce trebuie să putem explica la verificarea orală (30p)
+- De ce am ales variabilele, transformările și anul de referință;
+- Cum interpretăm fiecare coeficient și testele de validare (BP, VIF, Jarque–Bera);
+- De ce Ridge/Lasso pot avea RMSE diferit față de OLS și ce pierdem/câștigăm (interpretabilitate vs bias-variance trade-off);
+- De ce la N ≈ 35–40 adăugăm k-fold CV pe lângă splitul 70/30.

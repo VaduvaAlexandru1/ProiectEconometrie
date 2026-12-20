@@ -1,87 +1,138 @@
-# Plan proiect Econometrie 2026–2027
+# Plan concret proiect Econometrie 2026–2027
 
 **Tema:** Determinanți ai performanței bursiere: încrederea investitorilor, riscul politic și pattern-uri emergente
 
-**Ideea centrală:** evoluția acțiunilor este influențată de încredere și mișcări politice sau este doar zgomot agregat (mulți investitori → distribuție apropiată de Gauss)? Răspundem empiric la ambele laturi: regresie pe determinanți + diagnostic de normalitate / random walk.
-
-**Cerință:** ambele aplicații (A1 transversal + A2 panel), realizate integral în R, predate ca infografic PDF + script R comentat + CSV + fișa de evaluare.
+**Ideea centrală:** Testăm empiric dacă performanța pieței bursiere este influențată de **încrederea investitorilor** și de **riscul politic** (*semnal*), sau se comportă preponderent ca **zgomot agregat** (mulți investitori → distribuție apropiată de Gauss / random walk). Răspundem prin două tăieturi complementare asupra datelor: **A1 (între țări)** și **A2 (în timp, în aceeași țară)**.
 
 ---
 
-## 1. Structura proiectului
+## 1. Povestea unitară (A1 vs A2)
 
-| Componentă | Rol |
-|---|---|
-| `Aplicatie1/` | Regresie pe date transversale + introducere în ML |
-| `Aplicatie2/` | Model de regresie pe date de tip panel |
-| `PLAN.md` | Acest document – viziunea de ansamblu |
-| `README.md` (în fiecare folder) | Explicația detaliată a aplicației respective |
-| `date/` *(de creat)* | CSV-ul master comun pentru ambele aplicații |
-| `script.R` *(de creat)* | Script unic, comentat, reproductibil, cu secțiuni A1/A2 |
+| Aplicație | Întrebare | Dimensiune | Metode cheie |
+|---|---|---|---|
+| **A1** ([Aplicatie1/README.md](Aplicatie1/README.md)) | De ce diferă performanța bursieră *între țări* într-un singur an? | Cross-section (~35–40 țări, un an) | EDA, diagnostic Gauss, OLS + erori robuste, train/test + k-fold CV, log/interacțiuni/scenariu, Ridge/Lasso/Elastic Net |
+| **A2** ([Aplicatie2/README.md](Aplicatie2/README.md)) | Ce se întâmplă în timp *în aceeași țară* când încrederea sau riscul politic se schimbă? | Panel (~35–40 țări × 2015–2024) | `plm`, BP-LM, Hausman, FE țară + timp, erori clusterizate pe țară, lag pe X |
+
+Aceleași variabile de bază, dar **structuri de date, metode și interpretări diferite** → zero copy-paste între secțiuni.
 
 ---
 
-## 2. Povestea unitară (de ce cele două aplicații nu sunt teme separate)
+## 2. Planul de execuție în 5 etape
 
-- **A1** arată **variația dintre țări** într-un an: ce diferențiază țările cu bursă bună de celelalte?
-- **A2** arată **variația în timp în aceeași țară**: ce se întâmplă când încrederea sau riscul politic se schimbă?
-- Împreună acoperă exact întrebarea temei: „încredere/politică” vs „pattern emergent natural”.
-- Aceleași variabile de bază, dar **eșantioane, metode și interpretări diferite** → fără copy-paste între secțiuni.
+### Etapa 1 — Fixarea eșantionului și verificarea surselor (0,5–1 zi)
+- [ ] **Unitatea de analiză:** țară (~35–40 țări OECD/UE și piețe majore).
+- [ ] **Fereastra temporală:** A1 = **2024** (sau 2023 dacă 2024 are goluri majore în World Bank); A2 = **2015–2024** (sau 2014–2023).
+- [ ] Verificarea ultimelor goluri de date:
+  - **ESI / încredere consumatori** (Eurostat `eurostat` Python/R sau OECD CCI);
+  - **Rata dobânzii** pentru țările UE (World Bank `FR.INR.LEND` lipsește pentru UE);
+  - **Indicele bursier al României (BET)** (`GFDD.OM.02` și Yahoo `^BVB` nu sunt disponibile direct).
+- [ ] Confirmarea instalării locale **R / RStudio** (necesar pentru execuție și verificare).
+
+**Criteriu de „gata”:** listă fixă de țări, perioadă și variabile pentru care există date reale și verificabile.
+
+### Etapa 2 — Construirea folderului `date/` (1 zi)
+Structură recomandată (lizibilă și trasabilă):
+
+```text
+date/
+├── raw/                  # descărcările brute (pentru trasabilitate)
+├── panel_master.csv      # tabel lung complet (tara, an, Y, X, controale, dummy)
+├── a1_cross_section.csv  # felia curată pentru A1 (1 an)
+├── a2_panel.csv          # felia curată pentru A2 (panel)
+└── DICTIONAR_DATE.md     # explicația fiecărei coloane (definiție, unitate, sursă, transformare)
+```
+
+**Criteriu de „gata”:** poți deschide CSV-urile și înțelege fiecare coloană imediat; minim ~30–40 țări în A1 și ~300+ obs. în A2 (cu orice goluri documentate explicit).
+
+### Etapa 3 — Aplicația 1 în R (2–3 zile)
+Acoperă toate cele 6 cerințe oficiale din PDF (detalii în [Aplicatie1/README.md](Aplicatie1/README.md)):
+- [ ] EDA, statistici descriptive, distribuții, corelații + documentarea transformărilor;
+- [ ] Diagnostic „Gauss” (Jarque–Bera, Shapiro–Wilk, discuție random walk / EMH);
+- [ ] OLS multiplu + validare ipoteze (BP, VIF, normalitate) + erori robuste (`sandwich`);
+- [ ] Split **70/30 train/test** + **k-fold cross-validation** (pentru stabilitate la N mic) → RMSE, MAE, MAPE, R² ajustat;
+- [ ] Extindere funcțională (log/polinomial, dummy, interacțiune) + scenariu de prognoză;
+- [ ] Regularizare ML (`glmnet`: Ridge, Lasso, Elastic Net) + comparație cu OLS optim;
+- [ ] *(Opțional)* PCA / K-Means sau Random Forest / Gradient Boosting.
+
+### Etapa 4 — Aplicația 2 în R (2 zile)
+Acoperă toate cele 6 specificații oficiale din PDF (detalii în [Aplicatie2/README.md](Aplicatie2/README.md)):
+- [ ] Configurare panel `pdata.frame`, verificare echilibru și valori lipsă;
+- [ ] Specificare model + transformări (inclusiv **lag 1 pe X** pentru endogeneitate);
+- [ ] Teste alegere model: **Breusch–Pagan LM** (pooled vs RE) și **Hausman** (RE vs FE);
+- [ ] Estimare model ales (**FE țară + FE timp** + erori clusterizate pe țară);
+- [ ] Teste opționale pe reziduuri + interpretare *within* + scenariu de prognoză;
+- [ ] Unificare în `script.R` unic, comentat, reproductibil cap-coadă + export grafice/tabele în `outputs/`.
+
+### Etapa 5 — Teorie, Infografic PDF și `.zip` final (2 zile)
+- [ ] **Literature review:** 5–10 articole științifice recente (**ultimii 5 ani**) pe încredere / risc politic / EPU și piețe bursiere, cu citări corecte.
+- [ ] **Infografic PDF (A4/A3)** — realizat în Canva / R Markdown / Quarto, **auto-explicativ** (fără prezentare orală), cu cele **8 secțiuni obligatorii**:
+  1. Tema (titlul), autorii, coordonatorul, anul universitar;
+  2. Introducere (motivația temei + modul de lucru);
+  3. Secțiune teoretică (literature review minim 5 articole recente + metodologie);
+  4. Secțiune aplicativă (date, surse, transformări + rezultate empirice A1 & A2);
+  5. Discuții (ipoteze inițiale, semnificație, limite, direcții viitoare);
+  6. Concluzii (descoperiri principale și implicații);
+  7. Bibliografie (surse recente, format de citare consecvent);
+  8. Anexe (grafice/tabele suplimentare relevante).
+- [ ] **Anexa 1 completată și semnată:** rol + % implicare (suma = 100%) pentru cei 3 studenți, **declarația AI** și tabelul cu instrumentele/versiunile AI folosite.
+- [ ] **Arhiva `.zip`:** `infografic.pdf` + `script.R` + `date/*.csv` (sau link public) + `Anexa1.pdf`.
 
 ---
 
-## 3. Variabile (comune)
+## 3. Variabile și statusul surselor de date
 
-- **Y:** randamentul anual al indicelui bursier principal al țării (sau volatilitatea realizată).
-- **X de interes:**
-  - încrederea consumatorilor / ESI (Comisia Europeană, OECD);
-  - stabilitate politică (World Bank WGI);
-  - incertitudine de politică economică – EPU (Baker–Bloom–Davis).
-- **Controale:** creștere PIB, inflație, șomaj, rata dobânzii, eventual deschidere comercială.
-- **Transformări:** logaritmare unde are sens, standardizare pentru ML, tratarea valorilor lipsă, dummy pentru criză/alegeri.
+| Rol | Variabilă | Sursă / Cod verificat | Status |
+|---|---|---|---|
+| **Y** | Randament anual indice bursier (% YoY) | World Bank `GFDD.OM.02` / Yahoo Finance | ✅ verificat *(lipsă ROU în `GFDD.OM.02` și `^BVB` în Yahoo → necesită alternativă pt. BET)* |
+| **X interes** | Stabilitate politică (WGI) | World Bank `GV.POLI.ST.ES` | ✅ verificat |
+| **X interes** | Încredere consumatori / ESI | Eurostat (`ei_social` / pachetul `eurostat`) sau OECD CCI | ⬜ de verificat descărcarea |
+| **X interes** | Incertitudine politică economică (EPU) | `policyuncertainty.com/media/All_Country_Data.xlsx` | ✅ descărcabil *(acoperă ~21 țări → sub-eșantion robustețe)* |
+| **Control** | Creștere PIB (% anual) | World Bank `NY.GDP.MKTP.KD.ZG` | ✅ verificat |
+| **Control** | Inflație (% anual, CPI) | World Bank `FP.CPI.TOTL.ZG` | ✅ verificat |
+| **Control** | Șomaj (% total) | World Bank `SL.UEM.TOTL.NE.ZS` | ✅ verificat |
+| **Control** | PIB / locuitor (USD) | World Bank `NY.GDP.PCAP.CD` | ✅ verificat |
+| **Control** | Rata dobânzii (%) | World Bank `FR.INR.LEND` (20/40, lipsește UE) | ⚠️ parțial — de căutat alternativă pentru UE |
+| **Dummy** | Criză (2020, 2022), an electoral, regiune / UE | Construit reproductibil în script | ⬜ de creat |
 
----
-
-## 4. Surse de date
-
-- Yahoo Finance / World Bank – randamente și indici bursieri
-- Eurostat / OECD – încredere, ESI, indicatori macro
-- World Bank WGI – stabilitate politică, guvernanță
-- Economic Policy Uncertainty (policyuncertainty.com) – EPU
-- BNR / INSSE – date pentru România (opțional, ca studiu de caz)
-- GESIS / Eurobarometru – micro-date despre încredere (opțional)
+*Surse opționale din cerință:* BNR, INSSE, GESIS / Eurobarometru (dacă se dorește studiu de caz pentru România).
 
 ---
 
-## 5. Calendar scurt
+## 4. Împărțirea propusă în echipă (3 studenți)
 
-| Etapă | Timp estimat |
-|---|---|
-| Colectare + curățare date → CSV master | 1–2 zile |
-| A1: EDA, OLS, teste, train/test, regularizare, ML | 2–3 zile |
-| A2: panel, FE vs RE, teste, interpretare | 2 zile |
-| Infografic PDF + script R final + fișa AI | 1–2 zile |
+| Membru | Responsabilitate principală | Contribuție estimată |
+|---|---|---|
+| Student 1 | Colectare/curățare date + **Aplicația 1** (EDA, OLS, teste, ML) | ~33–35% |
+| Student 2 | **Aplicația 2** (panel, BP-LM, Hausman, FE/RE, erori clusterizate) | ~33–35% |
+| Student 3 | Literature review (5–10 articole) + **Infografic PDF** + Anexa 1 + arhiva `.zip` | ~30–34% |
 
----
-
-## 6. Riscuri și limite (de menționat explicit în proiect)
-
-- **Endogeneitate / cauzalitate inversă:** încrederea și randamentul se influențează reciproc → lag pe X, robustețe.
-- **N mic în A1:** justificat sau extins la nivel de acțiuni.
-- **„Emoția” este doar un proxy** (indice de încredere, nu psihologie individuală).
-- **Șocuri politice comune:** rezolvate în A2 cu efecte fixe de timp.
-- **Distribuția Gauss nu e un rezultat în sine:** este diagnostic (normalitate reziduuri, random walk), nu dovadă că piața e „rațională”.
+*(Suma procentelor din Anexa 1 trebuie să fie exact **100%**, iar toți cei 3 membri trebuie să cunoască întreg proiectul pentru verificarea orală individuală de 30p.)*
 
 ---
 
-## 7. Livrabile finale
+## 5. Riscuri, limite și criterii de respingere
 
-1. Infografic PDF (A4/A3) cu toate secțiunile obligatorii.
-2. Script R comentat, reproductibil, care rulează cap-coadă.
-3. Setul de date (.csv) sau link către sursa publică.
-4. Fișa de evaluare (Anexa 1) + declarația și tabelul de utilizare AI.
-5. Arhivă `.zip` cu toate cele de mai sus.
+### Riscuri metodologice (de menționat explicit în lucrare)
+- **Endogeneitate / cauzalitate inversă:** încrederea și randamentul se influențează reciproc → **lag 1 pe X** în A2 + discuție de robustețe.
+- **N mic în A1 (~35–40 țări):** splitul 70/30 lasă ~10–12 țări în test → adăugăm **k-fold cross-validation** și menționăm explicit limitarea.
+- **Acoperirea limitată EPU (~21 țări):** folosim EPU ca analiză de robustețe sau sub-eșantion clar delimitat, fără a distorsiona eșantionul principal.
+- **Proxy pentru „emoție”:** ESI/CCI sunt indici agregați, nu psihologie individuală.
+- **Șocuri globale comune (ex. COVID-19, 2022):** tratate în A2 prin **efecte fixe de timp**.
+- **Distribuția Gauss:** este un **diagnostic** (normalitate / random walk), nu o dovadă automată că piața este „rațională”.
+
+### Atenție! Lucrarea este respinsă dacă:
+- conține copy-paste fără citare;
+- lipsește contribuția personală sau trimiterile la surse teoretice / bibliografia;
+- lipsesc sursele datelor;
+- lipsește scriptul R **sau acesta nu reproduce exact rezultatele din infografic**.
 
 ---
 
-*Detalii pe fiecare aplicație: vezi `Aplicatie1/README.md` și `Aplicatie2/README.md`.*
+## 6. Livrabile finale (`.zip`)
+
+- [ ] Infografic PDF (A4/A3) cu cele 8 secțiuni obligatorii
+- [ ] Script R comentat, reproductibil cap-coadă (`script.R` / `.Rmd`)
+- [ ] Setul de date (`.csv`) sau link public
+- [ ] Fișa de evaluare (Anexa 1) completată și semnată + declarația și tabelul AI
+
+*Ghiduri detaliate: [Aplicatie1/README.md](Aplicatie1/README.md) · [Aplicatie2/README.md](Aplicatie2/README.md) · [README.md](README.md)*
