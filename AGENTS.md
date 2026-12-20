@@ -44,13 +44,13 @@ Există în `D:\Facultate\An3\Sem1\Econometrie\`, ca foldere surori:
 
 Detaliile complete sunt în `PLAN.md` §3. Pe scurt:
 
-- ✅ **World Bank API:** Y = randament bursier `GFDD.OM.02` (39/40 țări, lipsește ROU); controale: `NY.GDP.MKTP.KD.ZG`, `FP.CPI.TOTL.ZG`, `SL.UEM.TOTL.NE.ZS`, `NY.GDP.PCAP.CD`; risc politic = `GV.POLI.ST.ES` (WGI).
+- ✅ **World Bank API:** Y = randament bursier `CM.MKT.INDX.ZG` (S&P Global Equity Indices, ~80 țări/an, 2014–2025, inclusiv ROU); controale: `NY.GDP.MKTP.KD.ZG`, `FP.CPI.TOTL.ZG`, `SL.UEM.TOTL.NE.ZS`, `NY.GDP.PCAP.CD`; risc politic = `GOV_WGI_PV.EST` (WGI).
+- ✅ **Eurostat API:** ESI = `ei_bssi_m_r2`; rata dobânzii = `irt_st_m` (rate bănești UE). Funcționează prin clientul HTTP; în Python local lipsește certificatul CA (se rezolvă cu `certifi` sau context SSL ne-verificat doar la descărcare), în R merge normal.
 - ✅ **EPU:** `policyuncertainty.com/media/All_Country_Data.xlsx` (~21 țări → folosit doar ca robustețe).
-- ✅ **Yahoo Finance:** funcționează pentru majoritatea indicilor majori, dar **nu există `^BVB`/BET** pentru România.
-- ✅ **data.europa.eu:** API-ul CKAN funcționează (`/api/hub/search/ckan/package_search`).
-- ⚠️ **Rata dobânzii:** `FR.INR.LEND` acoperă 20/40 (are ROU, lipsește pentru multe țări UE) → de căutat alternativă.
-- ⬜ **ESI / încredere consumatori:** de descărcat din Eurostat (pachetul `eurostat`) sau OECD CCI.
-- ❌ Blocate/eșuate: portalurile directe Eurostat, IMF, FRED, opendatasoft, burse.ro, tradi.ro, Stooq (JS challenge).
+- ✅ **Yahoo Finance:** funcționează pentru indicii majori; `TVBETETF.RO` (ETF pe BET) există din martie 2024, dar nu mai e necesar.
+- ✅ **data.europa.eu:** API-ul CKAN funcționează.
+- ⚠️ **World Bank `FR.INR.LEND`:** doar ~20 țări → fallback pentru rata dobânzii.
+- ❌ Blocate/eșuate: `GFDD.OM.02` (înghețat la 2021), `GV.POLI.ST.ES` (cod depășit), Stooq, MarketWatch, Google Finance, IMF, FRED direct, burse.ro.
 
 ## 6. Istoricul sesiunilor
 
@@ -59,16 +59,15 @@ Detaliile complete sunt în `PLAN.md` §3. Pe scurt:
 | S1 | OpenCode | Inspecție README vs PLAN vs cerințe; extragerea textului din PDF-ul de cerințe; primele probe API (`probe*.py`). |
 | S2 | Antigravity | Importul contextului S1; plan concret în 5 etape; instalarea skill-urilor; actualizarea README/PLAN (commit `7279c0e`); descărcarea cursurilor și seminariilor de pe `online.ase.ro` (id 73437 / 76269) în `Cursuri\` / `Seminarii\`. |
 | S3 | OpenCode | Preluarea sesiunii S2; ștergerea cookie-ului `.moodle_session`; verificarea INDEX-urilor (30/38 fișiere); eliminarea a 9 duplicate identice din `Seminarii` (−32.6 MB) și regenerarea INDEX-ului (29 fișiere). |
+| S4 | OpenCode | Verificarea surselor reale de date (20 dec 2026): `CM.MKT.INDX.ZG` înlocuiește `GFDD.OM.02` (înghețat la 2021), `GOV_WGI_PV.EST` înlocuiește `GV.POLI.ST.ES`, Eurostat ESI + dobânzi funcționale. Construit `date/` (colector + CSV-uri + dicționar): eșantion **80 țări** în A1 (2024) și **78 țări × 10 ani = 780 obs.** în A2. |
 
 Dump-urile brute ale conversațiilor sunt în `context/` (gitignored, doar local).
 
-## 7. Decizii încă nefixate
+## 7. Decizii
 
-1. **Eșantionul** (de ales):
-   - **Varianta A (recomandată):** ~35–40 țări globale/OECD cu date complete World Bank + Yahoo, risc politic = WGI; EPU/ESI doar ca robustețe.
-   - **Varianta B:** doar UE-27 (mai coerent geografic, bun pentru ESI, dar N = 27 e mic în A1 și depinde de o sursă Eurostat funcțională).
-2. **Anul pentru A1** (2024 sau 2023, după completitudinea datelor) și **fereastra A2** (2015–2024 sau 2014–2023).
-3. **Instalarea R** local (sau confirmarea unei instalări existente).
+1. **Eșantionul** ✅ decis și construit (20 dec 2026): toate țările cu date complete în World Bank → **80 țări** în A1 (2024), **78 țări** în panelul A2 (2015–2024). ESI (26 țări UE) și EPU (19 țări) rămân sub-eșantioane de robustețe.
+2. **Perioada** ✅ decis: A1 = 2024; A2 = 2015–2024.
+3. **Instalarea R** local (sau confirmarea unei instalări existente) — ⬜ singurul lucru rămas înainte de analiza în R.
 
 ## 8. Următorii pași
 

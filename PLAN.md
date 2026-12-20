@@ -10,8 +10,8 @@
 
 | Aplicație | Întrebare | Dimensiune | Metode cheie |
 |---|---|---|---|
-| **A1** ([Aplicatie1/README.md](Aplicatie1/README.md)) | De ce diferă performanța bursieră *între țări* într-un singur an? | Cross-section (~35–40 țări, un an) | EDA, diagnostic Gauss, OLS + erori robuste, train/test + k-fold CV, log/interacțiuni/scenariu, Ridge/Lasso/Elastic Net |
-| **A2** ([Aplicatie2/README.md](Aplicatie2/README.md)) | Ce se întâmplă în timp *în aceeași țară* când încrederea sau riscul politic se schimbă? | Panel (~35–40 țări × 2015–2024) | `plm`, BP-LM, Hausman, FE țară + timp, erori clusterizate pe țară, lag pe X |
+| **A1** ([Aplicatie1/README.md](Aplicatie1/README.md)) | De ce diferă performanța bursieră *între țări* într-un singur an? | Cross-section (80 țări, 2024) | EDA, diagnostic Gauss, OLS + erori robuste, train/test + k-fold CV, log/interacțiuni/scenariu, Ridge/Lasso/Elastic Net |
+| **A2** ([Aplicatie2/README.md](Aplicatie2/README.md)) | Ce se întâmplă în timp *în aceeași țară* când încrederea sau riscul politic se schimbă? | Panel (78 țări × 2015–2024 = 780 obs.) | `plm`, BP-LM, Hausman, FE țară + timp, erori clusterizate pe țară, lag pe X |
 
 Aceleași variabile de bază, dar **structuri de date, metode și interpretări diferite** → zero copy-paste între secțiuni.
 
@@ -20,12 +20,9 @@ Aceleași variabile de bază, dar **structuri de date, metode și interpretări 
 ## 2. Planul de execuție în 5 etape
 
 ### Etapa 1 — Fixarea eșantionului și verificarea surselor (0,5–1 zi)
-- [ ] **Unitatea de analiză:** țară (~35–40 țări OECD/UE și piețe majore).
+- [x] **Unitatea de analiză:** țară — eșantionul real construit: **80 țări** în A1 (2024) și **78 țări** în panelul A2 (2015–2024).
 - [ ] **Fereastra temporală:** A1 = **2024** (sau 2023 dacă 2024 are goluri majore în World Bank); A2 = **2015–2024** (sau 2014–2023).
-- [ ] Verificarea ultimelor goluri de date:
-  - **ESI / încredere consumatori** (Eurostat `eurostat` Python/R sau OECD CCI);
-  - **Rata dobânzii** pentru țările UE (World Bank `FR.INR.LEND` lipsește pentru UE);
-  - **Indicele bursier al României (BET)** (`GFDD.OM.02` și Yahoo `^BVB` nu sunt disponibile direct).
+- [x] Verificarea surselor (20 dec 2026): **ESI** ✅ Eurostat `ei_bssi_m_r2`; **rata dobânzii UE** ✅ Eurostat `irt_st_m`; **indicele BET** nu mai e necesar — Y vine din `CM.MKT.INDX.ZG` (include ROU).
 - [ ] Confirmarea instalării locale **R / RStudio** (necesar pentru execuție și verificare).
 
 **Criteriu de „gata”:** listă fixă de țări, perioadă și variabile pentru care există date reale și verificabile.
@@ -42,7 +39,7 @@ date/
 └── DICTIONAR_DATE.md     # explicația fiecărei coloane (definiție, unitate, sursă, transformare)
 ```
 
-**Criteriu de „gata”:** poți deschide CSV-urile și înțelege fiecare coloană imediat; minim ~30–40 țări în A1 și ~300+ obs. în A2 (cu orice goluri documentate explicit).
+**Criteriu de „gata”:** poți deschide CSV-urile și înțelege fiecare coloană imediat; minim ~30–40 țări în A1 și ~300+ obs. în A2 (cu orice goluri documentate explicit). ✅ **Îndeplinit (20 dec 2026):** 80 țări în A1, 780 obs. în A2 — vezi `date/DICTIONAR_DATE.md`.
 
 ### Etapa 3 — Aplicația 1 în R (2–3 zile)
 Acoperă toate cele 6 cerințe oficiale din PDF (detalii în [Aplicatie1/README.md](Aplicatie1/README.md)):
@@ -83,15 +80,15 @@ Acoperă toate cele 6 specificații oficiale din PDF (detalii în [Aplicatie2/RE
 
 | Rol | Variabilă | Sursă / Cod verificat | Status |
 |---|---|---|---|
-| **Y** | Randament anual indice bursier (% YoY) | World Bank `GFDD.OM.02` / Yahoo Finance | ✅ verificat *(lipsă ROU în `GFDD.OM.02` și `^BVB` în Yahoo → necesită alternativă pt. BET)* |
-| **X interes** | Stabilitate politică (WGI) | World Bank `GV.POLI.ST.ES` | ✅ verificat |
-| **X interes** | Încredere consumatori / ESI | Eurostat (`ei_social` / pachetul `eurostat`) sau OECD CCI | ⬜ de verificat descărcarea |
+| **Y** | Randament anual al indicelui bursier principal (% YoY) | World Bank `CM.MKT.INDX.ZG` (S&P Global Equity Indices) | ✅ verificat 20 dec 2026 — ~80 țări/an, 2014–2025, **inclusiv ROU**; `GFDD.OM.02` e înghețat la 2021 și nu se mai folosește |
+| **X interes** | Stabilitate politică (WGI) | World Bank `GOV_WGI_PV.EST` | ✅ verificat *(codul vechi `GV.POLI.ST.ES` nu mai returnează date)* |
+| **X interes** | Încredere consumatori / ESI | Eurostat `ei_bssi_m_r2` (API JSON-stat) | ✅ verificat — ESI lunar, doar țări UE → sub-eșantion |
 | **X interes** | Incertitudine politică economică (EPU) | `policyuncertainty.com/media/All_Country_Data.xlsx` | ✅ descărcabil *(acoperă ~21 țări → sub-eșantion robustețe)* |
 | **Control** | Creștere PIB (% anual) | World Bank `NY.GDP.MKTP.KD.ZG` | ✅ verificat |
 | **Control** | Inflație (% anual, CPI) | World Bank `FP.CPI.TOTL.ZG` | ✅ verificat |
 | **Control** | Șomaj (% total) | World Bank `SL.UEM.TOTL.NE.ZS` | ✅ verificat |
 | **Control** | PIB / locuitor (USD) | World Bank `NY.GDP.PCAP.CD` | ✅ verificat |
-| **Control** | Rata dobânzii (%) | World Bank `FR.INR.LEND` (20/40, lipsește UE) | ⚠️ parțial — de căutat alternativă pentru UE |
+| **Control** | Rata dobânzii (%) | Eurostat `irt_st_m` (rate bănești, UE) + World Bank `FR.INR.LEND` (global, parțial) | ✅ Eurostat verificat *(RO: 5.62% DTD)*; WB rămâne fallback parțial |
 | **Dummy** | Criză (2020, 2022), an electoral, regiune / UE | Construit reproductibil în script | ⬜ de creat |
 
 *Surse opționale din cerință:* BNR, INSSE, GESIS / Eurobarometru (dacă se dorește studiu de caz pentru România).
@@ -114,7 +111,7 @@ Acoperă toate cele 6 specificații oficiale din PDF (detalii în [Aplicatie2/RE
 
 ### Riscuri metodologice (de menționat explicit în lucrare)
 - **Endogeneitate / cauzalitate inversă:** încrederea și randamentul se influențează reciproc → **lag 1 pe X** în A2 + discuție de robustețe.
-- **N mic în A1 (~35–40 țări):** splitul 70/30 lasă ~10–12 țări în test → adăugăm **k-fold cross-validation** și menționăm explicit limitarea.
+- **N în A1 (80 țări):** splitul 70/30 lasă ~24 de țări în test → păstrăm **k-fold cross-validation** pentru stabilitate și menționăm limitarea.
 - **Acoperirea limitată EPU (~21 țări):** folosim EPU ca analiză de robustețe sau sub-eșantion clar delimitat, fără a distorsiona eșantionul principal.
 - **Proxy pentru „emoție”:** ESI/CCI sunt indici agregați, nu psihologie individuală.
 - **Șocuri globale comune (ex. COVID-19, 2022):** tratate în A2 prin **efecte fixe de timp**.

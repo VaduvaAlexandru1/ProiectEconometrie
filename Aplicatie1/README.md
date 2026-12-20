@@ -8,10 +8,10 @@ Explicăm **de ce diferă performanța bursieră între țări** într-un singur
 
 ## Decizii de eșantion (fixate pentru claritate)
 
-- **Unitate de analiză:** **țară** (≈ 35–40 țări OECD/UE și piețe majore) — coerent cu sursele macro (World Bank, WGI, EPU).
+- **Unitate de analiză:** **țară** (80 țări în 2024, din `date/a1_cross_section.csv`) — coerent cu sursele macro (World Bank, WGI, EPU).
 - **Perioadă:** un singur an (**2024**; dacă există goluri semnificative în World Bank, folosim **2023** și documentăm decizia; opțional menționăm robustețe cu media pe 2–3 ani).
 - **Sub-eșantion EPU:** cum EPU (`policyuncertainty.com`) acoperă doar ~21 țări, îl includem fie ca **analiză de robustețe** separată, fie documentăm clar intersecția de țări.
-- **Evaluare în afara eșantionului:** split **train / test (70/30)** + **k-fold cross-validation** *(esențial pentru că la N ≈ 35–40 setul de testare are doar ~10–12 țări, deci un singur split este fragil)*.
+- **Evaluare în afara eșantionului:** split **train / test (70/30)** + **k-fold cross-validation** *(important pentru că la N = 80 setul de testare are ~24 de țări, deci un singur split poate fi instabil)*.
 
 ---
 
@@ -19,15 +19,15 @@ Explicăm **de ce diferă performanța bursieră între țări** într-un singur
 
 | Tip | Variabilă | Sursă / Cod | Status |
 |---|---|---|---|
-| **Y** | Randament anual indice bursier (% YoY) | World Bank `GFDD.OM.02` / Yahoo Finance | ✅ verificat *(ROU lipsă în `GFDD.OM.02` și `^BVB` → alternativă BET)* |
-| **X interes** | Stabilitate politică (WGI) | World Bank `GV.POLI.ST.ES` | ✅ verificat |
-| **X interes** | Încredere consumatori / ESI | Eurostat (`eurostat`) / OECD CCI | ⬜ de verificat |
+| **Y** | Randament anual indice bursier (% YoY) | World Bank `CM.MKT.INDX.ZG` | ✅ verificat *(include ROU; `GFDD.OM.02` e înghețat la 2021)* |
+| **X interes** | Stabilitate politică (WGI) | World Bank `GOV_WGI_PV.EST` | ✅ verificat *(cod vechi: `GV.POLI.ST.ES`, depășit)* |
+| **X interes** | Încredere consumatori / ESI | Eurostat `ei_bssi_m_r2` | ✅ verificat (doar țări UE) |
 | **X interes** | Incertitudine politică economică (EPU) | `policyuncertainty.com` (`All_Country_Data.xlsx`) | ✅ ~21 țări (robustețe) |
 | **Control** | Creștere PIB (% anual) | World Bank `NY.GDP.MKTP.KD.ZG` | ✅ verificat |
 | **Control** | Inflație (% anual, CPI) | World Bank `FP.CPI.TOTL.ZG` | ✅ verificat |
 | **Control** | Șomaj (% total) | World Bank `SL.UEM.TOTL.NE.ZS` | ✅ verificat |
 | **Control** | PIB / locuitor (USD) | World Bank `NY.GDP.PCAP.CD` | ✅ verificat |
-| **Control** | Rata dobânzii (%) | World Bank `FR.INR.LEND` *(lipsește UE)* | ⚠️ de completat pentru UE |
+| **Control** | Rata dobânzii (%) | Eurostat `irt_st_m` + World Bank `FR.INR.LEND` | ✅ parțial (acoperire limitată) |
 | **Dummy** | Regiune / UE vs non-UE, an electoral | Construit în script R | ⬜ de creat |
 
 *Transformări documentate:* logaritmare (unde are sens economic, ex. `log(PIB/locuitor)`), standardizare (z-score) pentru Ridge/Lasso/Elastic Net, tratarea explicită a valorilor lipsă și a outlierilor.
@@ -91,4 +91,4 @@ Toate cele **6 secțiuni** cerute de [cerinte econoemtrie 2026-2027.pdf](../ceri
 - De ce am ales variabilele, transformările și anul de referință;
 - Cum interpretăm fiecare coeficient și testele de validare (BP, VIF, Jarque–Bera);
 - De ce Ridge/Lasso pot avea RMSE diferit față de OLS și ce pierdem/câștigăm (interpretabilitate vs bias-variance trade-off);
-- De ce la N ≈ 35–40 adăugăm k-fold CV pe lângă splitul 70/30.
+- De ce la N = 80 adăugăm k-fold CV pe lângă splitul 70/30.

@@ -10,7 +10,7 @@ Analizăm **evoluția în timp, în aceeași țară**, a relației dintre perfor
 
 ## Structura panelului
 
-- **Unități (i):** aceleași ≈ 35–40 țări ca în A1 *(sau sub-eșantion documentat dacă se include EPU/ESI)*.
+- **Unități (i):** aceleași 78 țări ca în A1, panel echilibrat 2015–2024 = 780 obs. (`date/a2_panel.csv`); sub-eșantion documentat dacă se include EPU/ESI.
 - **Timp (t):** **2015–2024** (10 ani; alternativ **2014–2023** dacă 2024 are goluri majore în World Bank).
 - **Observații:** ~300–400 observații (panel echilibrat sau aproape echilibrat — verificat și documentat explicit).
 
