@@ -1,0 +1,6 @@
+# Context brut de sesiune (doar local, nu intră în livrabil)
+context/
+
+# Fișiere temporare
+*.tmp
+__pycache__/
