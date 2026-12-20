@@ -103,6 +103,10 @@ Toate cele **6 secțiuni** cerute de [cerinte econoemtrie 2026-2027.pdf](../ceri
 - **Diagnostice**: heteroscedasticitate (Breusch–Pagan p = 0.0002 → erori HC1), fără multicoliniaritate (VIF < 1.6), reziduuri nenormale.
 - **Fragilitate demonstrată**: cu erori robuste inflația părea semnificativă (p = 0.03), dar la eliminarea Argentinei devine nesemnificativă (p = 0.76) → un singur outlier schimba concluzia.
 - **Putere predictivă nulă**: test RMSE = 19.3 vs σ ≈ 20.3; 10-fold CV RMSE mediu = 20.4 (fold-uri între 10.8 și 29.3). Lasso aduce toți coeficienții la 0; Ridge/Lasso/Elastic Net (RMSE ≈ 20.1) nu bat OLS semnificativ.
+- **Sub-eșantioane de încredere** (variabilele care definesc tema):
+  - **ESI** (26 țări UE): corelație +0.24, dar coeficient 0.028 (p = 0.97), R² ajustat −5.7% → zero putere explicativă;
+  - **EPU** (19 țări): corelație +0.06 (contrar semnului așteptat), coeficient 0.026 (p = 0.50), R² ajustat 4% → nimic;
+  - nici încrederea (ESI), nici incertitudinea (EPU) nu schimbă concluzia: rezultatul de zgomot e robust și aici (N mic → „nu găsim dovezi de semnal", nu „am dovedit absența").
 
 **Interpretare (semnal vs zgomot):** variația randamentelor între țări e dominată de componenta neexplicată; semnalele macro observabile explică sub o zecime, iar modelele ML nu găsesc structură previzibilă. Rezultatul susține **ipoteza zgomotului agregat**, nu pe cea de semnal puternic.
 

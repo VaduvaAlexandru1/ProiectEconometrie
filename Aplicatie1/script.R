@@ -159,3 +159,27 @@ scenariu$pol_stab <- baseline$pol_stab + 0.5
 # prognoza cu interval de incredere 95%
 predict(m2, newdata = baseline, interval = "confidence")
 predict(m2, newdata = scenariu, interval = "confidence")
+
+
+## 9. Sub-esantionul ESI (doar tari UE)
+a1_esi <- a1 %>% filter(!is.na(esi))
+nrow(a1_esi)                 # 26 tari
+
+# corelatia bruta ESI - randament
+cor(a1_esi$esi, a1_esi$y_return)
+
+m_esi <- lm(y_return ~ esi + pol_stab + gdp_growth + inflation + log_gdp_pc,
+            data = a1_esi)
+summary(m_esi)
+lmtest::coeftest(m_esi, vcov = sandwich::vcovHC(m_esi, type = "HC1"))
+
+## 10. Sub-esantionul EPU (20 tari, aici 19 in A1)
+a1_epu <- a1 %>% filter(!is.na(epu))
+nrow(a1_epu)                 # 19 tari
+
+cor(a1_epu$epu, a1_epu$y_return)
+
+m_epu <- lm(y_return ~ epu + pol_stab + gdp_growth + inflation + log_gdp_pc,
+            data = a1_epu)
+summary(m_epu)
+lmtest::coeftest(m_epu, vcov = sandwich::vcovHC(m_epu, type = "HC1"))

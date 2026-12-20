@@ -6,3 +6,4 @@ context/
 __pycache__/
 .Rproj.user
 .Rhistory
+.RData
