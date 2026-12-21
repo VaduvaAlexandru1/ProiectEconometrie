@@ -72,7 +72,7 @@ Dump-urile brute ale conversațiilor sunt în `context/` (gitignored, doar local
 
 ## 8. Următorii pași
 
-1. A1 ✅ (rămân de adăugat tabelele exportate, Jarque–Bera, formă log-log/polynomială și textul de literatură).
+1. A1 ✅ (tabele exportate, Jarque–Bera și forma polinomială incluse; rămâne textul de literatură).
 2. A2 în R (`Aplicatie2/script.R`): panel, BP-LM, Hausman, FE țară + timp, erori clusterizate, lag pe X.
 3. Literature review + infografic PDF (8 secțiuni) + Anexa 1 + declarația AI + arhiva `.zip`.
 

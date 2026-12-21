@@ -51,7 +51,7 @@ Toate cele **6 secțiuni** cerute de [cerinte econoemtrie 2026-2027.pdf](../ceri
    - Estimare modele de regresie multiplă (`lm()`) + interpretare economică a coeficienților.
    - Validare: semnificația parametrilor (t, F), R² ajustat, heteroscedasticitate (`lmtest::bptest`), multicoliniaritate (`car::vif`), normalitatea reziduurilor (`shapiro.test`, `moments::jarque.test`).
    - Corecții: erori standard robuste (`sandwich::vcovHC` + `lmtest::coeftest`).
-   - Alegerea modelului optim + evaluare pe setul de test: **RMSE, MAE, MAPE, R² ajustat**.
+   - Alegerea modelului optim + evaluare pe setul de test: **RMSE, MAE, MAPE, R²** (out-of-sample).
 4. **Extinderea modelului și scenariu de prognoză**
    - Formă funcțională alternativă (log-log / polinomială), variabile dummy și termeni de interacțiune (ex. *încredere × stabilitate politică*).
    - Evidențierea beneficiilor transformărilor + **1 scenariu concret de prognoză** pe modelul optim (cu ipotezele de lucru explicate clar).
@@ -84,7 +84,7 @@ Toate cele **6 secțiuni** cerute de [cerinte econoemtrie 2026-2027.pdf](../ceri
 
 - [x] Extrasul de date `date/a1_cross_section.csv` + documentarea surselor în `date/DICTIONAR_DATE.md`
 - [x] Secțiunea A1 din scriptul R, comentată și complet reproductibilă (rulează din orice working directory)
-- [ ] Grafice PNG și tabele în `outputs/` (EDA, corelații, diagnostic reziduuri, comparație OLS vs ML, scenariu prognoză) — graficele există; tabelele lipsesc
+- [x] Grafice PNG și tabele în `outputs/` (EDA, corelații, diagnostic reziduuri, comparație OLS vs ML, scenariu prognoză) — 5 PNG + 4 CSV-uri (`a1_tabel_ols.csv`, `a1_tabel_ols_hc1.csv`, `a1_tabel_subesantioane.csv`, `a1_tabel_comparatie_ml.csv`) + `a1_statistici.csv`
 - [ ] Secțiunea A1 integrată în infograficul PDF final
 
 ### Ce trebuie să putem explica la verificarea orală (30p)
@@ -98,11 +98,12 @@ Toate cele **6 secțiuni** cerute de [cerinte econoemtrie 2026-2027.pdf](../ceri
 ## Concluzii A1 (după analiza pe datele din `date/a1_cross_section.csv`)
 
 **Rezultate empirice (80 țări, 2024):**
-- **Randamentele nu sunt Gauss-iene**: histogramă asimetrică, coadă lungă (de la −31% Brazilia la +74% Kenya), QQ-plot cu abateri la capete, Shapiro–Wilk pe reziduuri p = 0.002 → cozi groase.
+- **Randamentele nu sunt Gauss-iene**: histogramă asimetrică, coadă lungă (de la −31% Brazilia la +74% Kenya), QQ-plot cu abateri la capete; Shapiro–Wilk pe randamente p = 0,0001, Jarque–Bera p < 0,001; pe reziduuri Shapiro p = 0,002 și Jarque–Bera p = 0,005 → cozi groase.
 - **OLS explică foarte puțin**: în modelul de bază m1, R² = 7,8% (ajustat 2,9%), niciun coeficient semnificativ, test F p = 0,19; `pol_stab` are semn negativ (−4,3) dar p = 0,25 → nu susținem că riscul politic mișcă randamentele. Modelul m2 (log pe PIB/locuitor) e ușor preferat de AIC (712,4 vs 713,6): R² = 9,1% (ajustat 4,2%), F p = 0,12; rămâne modelul folosit pentru scenariul de prognoză.
+- **Forma polinomială nu ajută**: m3 (log PIB/locuitor + pătratul lui) are R² = 10,7% (ajustat 4,6%), dar AIC = 713,0 > 712,4 (m2), iar termenul pătratic nu e semnificativ (p = 0,26; test F m2 vs m3 p = 0,26) → neliniaritatea nu îmbunătățește modelul. Log-log pe Y nu e posibil, fiindcă randamentele au valori negative.
 - **Diagnostice**: heteroscedasticitate (Breusch–Pagan p = 0,0002 → erori HC1), fără multicoliniaritate (VIF < 1,6), reziduuri nenormale.
 - **Fragilitate demonstrată**: cu erori robuste HC1 inflația părea semnificativă în m1 (p = 0,033); la eliminarea Argentinei devine nesemnificativă (m1 fără ARG: p = 0,76; m2 fără ARG: p = 0,68) → un singur outlier schimba concluzia.
-- **Putere predictivă nulă**: test RMSE = 19.3 vs σ ≈ 20.3; 10-fold CV RMSE mediu = 20.4 (fold-uri între 10.8 și 29.3). Lasso aduce toți coeficienții la 0; Ridge/Lasso/Elastic Net (RMSE ≈ 20.1) nu bat OLS semnificativ.
+- **Putere predictivă nulă**: test RMSE = 19,3 vs σ ≈ 20,3; 10-fold CV RMSE mediu = 20,4 (fold-uri între 10,8 și 29,3). Lasso aduce toți coeficienții la 0; Ridge/Lasso/Elastic Net au RMSE ≈ 20,1, MAE ≈ 13,5 și R² out-of-sample ≈ −0,03, deci nu bat OLS (RMSE 19,3; MAE 13,2; R² = 0,045).
 - **Sub-eșantioane de încredere** (variabilele care definesc tema):
   - **ESI** (26 țări cu date ESI: 25 UE + Turcia): corelație +0,24, dar coeficient 0,028 (p = 0,97), R² ajustat −5,7% → zero putere explicativă;
   - **EPU** (19 țări): corelație +0,06 (contrar semnului așteptat), coeficient 0,026 (p = 0,50), R² ajustat 4% → nimic;

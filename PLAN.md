@@ -51,7 +51,7 @@ Acoperă toate cele 6 cerințe oficiale din PDF (detalii în [Aplicatie1/README.
 - [x] Regularizare ML (`glmnet`: Ridge, Lasso, Elastic Net) + comparație cu OLS optim;
 - [ ] *(Opțional)* PCA / K-Means sau Random Forest / Gradient Boosting.
 
-*Notă: A1 e implementată în `Aplicatie1/script.R` și rulează cap-coadă din orice working directory. Rămân de adăugat: export tabele în `outputs/`, Jarque–Bera, formă log-log/polynomială și textul de literatură.*
+*Notă: A1 e implementată în `Aplicatie1/script.R` și rulează cap-coadă din orice working directory. S-au adăugat exportul de tabele în `outputs/`, Jarque–Bera și forma polinomială; rămâne textul de literatură și infograficul.*
 
 ### Etapa 4 — Aplicația 2 în R (2 zile)
 Acoperă toate cele 6 specificații oficiale din PDF (detalii în [Aplicatie2/README.md](Aplicatie2/README.md)):

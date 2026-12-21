@@ -27,6 +27,16 @@ cale_date  <- file.path(dir_script, "..", "date", "a1_cross_section.csv")
 cale_out   <- file.path(dir_script, "outputs")
 dir.create(cale_out, showWarnings = FALSE)  # folder pentru graficele exportate (infografic)
 
+# Test Jarque-Bera (H0: distributie normala) - implementare manuala, fara pachete extra
+jarque_bera <- function(x) {
+  x <- x[is.finite(x)]
+  n <- length(x)
+  s <- mean((x - mean(x))^3) / sd(x)^3
+  k <- mean((x - mean(x))^4) / sd(x)^4
+  jb <- n / 6 * (s^2 + (k - 3)^2 / 4)
+  c(JB = jb, p_value = pchisq(jb, df = 2, lower.tail = FALSE))
+}
+
 
 ## Se citesc datele
 
@@ -60,6 +70,7 @@ ggsave(file.path(cale_out, "a1_scatter_polstab.png"), width = 7, height = 4, dpi
 # normalitatea randamentelor
 
 shapiro.test(a1$y_return)
+jarque_bera(a1$y_return)
 
 qqnorm(a1$y_return)
 qqline(a1$y_return, col = "red")
@@ -83,6 +94,7 @@ car::vif(m1)
 
 # Normalitatea reziduurilor
 shapiro.test(residuals(m1))
+jarque_bera(residuals(m1))
 
 # Daca bptest da p < 0.05 -> erori standard ROBUSTE:
 lmtest::coeftest(m1, vcov = sandwich::vcovHC(m1, type = "HC1"))
@@ -96,6 +108,15 @@ summary(m2)
 
 # comparam modelele (AIC mai mic = mas compenseaza potrivire si complexitate)
 AIC(m1, m2)
+
+# Forma functionala polinomiala: termen patratic pe log(PIB/locuitor)
+# (log-log pe Y nu e posibil: y_return are valori negative; testam neliniaritatea pe X)
+m3 <- lm(y_return ~ pol_stab + gdp_growth + inflation +
+           log_gdp_pc + I(log_gdp_pc^2), data = a1)
+summary(m3)
+AIC(m2, m3)        # m3 merita doar daca AIC scade clar
+anova(m2, m3)      # test F pentru termenul patratic
+lmtest::coeftest(m3, vcov = sandwich::vcovHC(m3, type = "HC1"))
 
 # semnificativ? verificam si robustetea fara Argentina (un singur outlier poate schimba concluzia)
 # m1 fara ARG - pentru comparatie cu m1 (inflația devine nesemnificativa: p = 0.76 HC1)
@@ -149,6 +170,23 @@ c(OLS = rmse(test$y_return, pred_ols),
   Ridge = rmse(test$y_return, pred_ridge),
   Lasso = rmse(test$y_return, pred_lasso),
   ElasticNet = rmse(test$y_return, pred_enet))
+
+# metrici comparative pe test: RMSE, MAE, R2 out-of-sample
+metrici_test <- function(real, pred) {
+  pred <- as.numeric(pred)
+  c(RMSE = sqrt(mean((real - pred)^2)),
+    MAE  = mean(abs(real - pred)),
+    R2   = 1 - sum((real - pred)^2) / sum((real - mean(real))^2))
+}
+tab_ml <- rbind(
+  OLS        = metrici_test(test$y_return, pred_ols),
+  Ridge      = metrici_test(test$y_return, pred_ridge),
+  Lasso      = metrici_test(test$y_return, pred_lasso),
+  ElasticNet = metrici_test(test$y_return, pred_enet)
+)
+print(tab_ml)
+write.csv(data.frame(model = rownames(tab_ml), tab_ml, row.names = NULL),
+          file.path(cale_out, "a1_tabel_comparatie_ml.csv"), row.names = FALSE)
 
 # ce coeficienti pastreaza Lasso? (cei adusi la 0 au fost eliminati)
 coef(cv_lasso, s = "lambda.min")
@@ -268,3 +306,63 @@ par(mfrow = c(2, 2))
 plot(m1)
 par(mfrow = c(1, 1))
 dev.off()
+
+## 15. Export tabele pentru infografic
+
+# coeficienti din model (OLS clasic)
+exporta_coef <- function(model, nume) {
+  co <- as.data.frame(summary(model)$coefficients)
+  names(co) <- c("estimate", "std_error", "t_value", "p_value")
+  co$term <- rownames(co)
+  co$model <- nume
+  co[, c("model", "term", "estimate", "std_error", "t_value", "p_value")]
+}
+
+# coeficienti cu erori robuste HC1
+exporta_coef_hc1 <- function(model, nume) {
+  ct <- lmtest::coeftest(model, vcov = sandwich::vcovHC(model, type = "HC1"))
+  co <- as.data.frame(unclass(ct))   # coeftest are metoda proprie de as.data.frame
+  names(co) <- c("estimate", "std_error", "t_value", "p_value")
+  co$term <- rownames(co)
+  co$model <- nume
+  co[, c("model", "term", "estimate", "std_error", "t_value", "p_value")]
+}
+
+tabel_ols <- rbind(
+  exporta_coef(m1, "m1"),
+  exporta_coef(m2, "m2"),
+  exporta_coef(m1b, "m1_fara_ARG"),
+  exporta_coef(m2b, "m2_fara_ARG"),
+  exporta_coef(m3, "m3_polinomial")
+)
+write.csv(tabel_ols, file.path(cale_out, "a1_tabel_ols.csv"), row.names = FALSE)
+
+tabel_ols_hc1 <- rbind(
+  exporta_coef_hc1(m1, "m1"),
+  exporta_coef_hc1(m2, "m2"),
+  exporta_coef_hc1(m1b, "m1_fara_ARG"),
+  exporta_coef_hc1(m2b, "m2_fara_ARG"),
+  exporta_coef_hc1(m3, "m3_polinomial")
+)
+write.csv(tabel_ols_hc1, file.path(cale_out, "a1_tabel_ols_hc1.csv"), row.names = FALSE)
+
+tabel_subesantioane <- rbind(
+  exporta_coef(m_esi, "m_esi_25UE_TUR"),
+  exporta_coef(m_epu, "m_epu"),
+  exporta_coef(m_ue, "m_ue"),
+  exporta_coef(m_inter, "m_inter_esi_x_pol_stab")
+)
+write.csv(tabel_subesantioane, file.path(cale_out, "a1_tabel_subesantioane.csv"), row.names = FALSE)
+
+# statistici descriptive pentru EDA
+variabile_desc <- c("y_return", "pol_stab", "esi", "epu", "gdp_growth", "inflation", "gdp_pc")
+stat_desc <- data.frame(
+  variabila = variabile_desc,
+  n = sapply(a1[variabile_desc], function(x) sum(!is.na(x))),
+  medie = sapply(a1[variabile_desc], mean, na.rm = TRUE),
+  median = sapply(a1[variabile_desc], median, na.rm = TRUE),
+  sd = sapply(a1[variabile_desc], sd, na.rm = TRUE),
+  min = sapply(a1[variabile_desc], min, na.rm = TRUE),
+  max = sapply(a1[variabile_desc], max, na.rm = TRUE)
+)
+write.csv(stat_desc, file.path(cale_out, "a1_statistici.csv"), row.names = FALSE)
