@@ -20,7 +20,7 @@
 | `Aplicatie1/README.md` | Ghid A1 — cele 6 cerințe oficiale, pachete R, întrebări probabile la oral |
 | `Aplicatie2/README.md` | Ghid A2 — cele 6 specificații oficiale (BP-LM, Hausman, FE, erori clusterizate) |
 | `cerinte econoemtrie 2026-2027.pdf` | Cerințele oficiale (sursa de adevăr pentru livrabile) |
-| `date/` *(de creat)* | `raw/`, `panel_master.csv`, `a1_cross_section.csv`, `a2_panel.csv`, `DICTIONAR_DATE.md` |
+| `date/` | `raw/`, `panel_master.csv`, `a1_cross_section.csv`, `a2_panel.csv`, `DICTIONAR_DATE.md` (creat 20 dec 2026) |
 | `Aplicatie1/script.R` (+ `Aplicatie2/script.R`) | Scriptul R comentat, reproductibil |
 | `Aplicatie1/outputs/` | Grafice PNG + tabele exportate din R pentru infografic |
 | `infografic/` *(de creat)* | Infograficul PDF final + Anexa 1 completată |
@@ -36,7 +36,7 @@ Există în `D:\Facultate\An3\Sem1\Econometrie\`, ca foldere surori:
 ## 4. Starea mediului (verificată)
 
 - Windows 10/11, shell PowerShell.
-- **R / RStudio NU sunt instalate** (verificat în sesiunea 2) → de instalat (ex. `winget install --id RProject.R`) sau de confirmat dacă există în altă locație.
+- **R instalat:** R 4.6.2 în `D:\Apps\R` (`D:\Apps\R\bin\Rscript.exe`); **RStudio** în `D:\Apps\RStudio\rstudio.exe`; pachete A1 instalate: readr, dplyr, ggplot2, glmnet, lmtest, sandwich, car.
 - Python 3.14 există local (folosit doar pentru probe API / descărcări de date, nu face parte din livrabil).
 - Skill-uri globale pentru agenți: `r-econometrics`, `literature-review`, `paper-lookup`, `infographics`, `pdf`, `canvas-design` (instalate în profilul utilizatorului, nu în repo).
 
@@ -60,22 +60,21 @@ Detaliile complete sunt în `PLAN.md` §3. Pe scurt:
 | S2 | Antigravity | Importul contextului S1; plan concret în 5 etape; instalarea skill-urilor; actualizarea README/PLAN (commit `7279c0e`); descărcarea cursurilor și seminariilor de pe `online.ase.ro` (id 73437 / 76269) în `Cursuri\` / `Seminarii\`. |
 | S3 | OpenCode | Preluarea sesiunii S2; ștergerea cookie-ului `.moodle_session`; verificarea INDEX-urilor (30/38 fișiere); eliminarea a 9 duplicate identice din `Seminarii` (−32.6 MB) și regenerarea INDEX-ului (29 fișiere). |
 | S4 | OpenCode | Verificarea surselor reale de date (20 dec 2026): `CM.MKT.INDX.ZG` înlocuiește `GFDD.OM.02` (înghețat la 2021), `GOV_WGI_PV.EST` înlocuiește `GV.POLI.ST.ES`, Eurostat ESI + dobânzi funcționale. Construit `date/` (colector + CSV-uri + dicționar): eșantion **80 țări** în A1 (2024) și **78 țări × 10 ani = 780 obs.** în A2. |
+| S5 | OpenCode | Instalat R 4.6.2 + RStudio; implementat A1 în `Aplicatie1/script.R` (EDA, OLS, diagnostic, train/test, CV, glmnet, ESI/EPU, dummy UE, interacțiune, scenariu, 5 grafice) + concluzii în `Aplicatie1/README.md`; bibliografie cu 13 DOI-uri verificate; mutat pe `main` și șters `master` (local + remote). |
 
 Dump-urile brute ale conversațiilor sunt în `context/` (gitignored, doar local).
 
 ## 7. Decizii
 
-1. **Eșantionul** ✅ decis și construit (20 dec 2026): toate țările cu date complete în World Bank → **80 țări** în A1 (2024), **78 țări** în panelul A2 (2015–2024). ESI (26 țări UE) și EPU (19 țări) rămân sub-eșantioane de robustețe.
+1. **Eșantionul** ✅ decis și construit (20 dec 2026): toate țările cu date complete în World Bank → **80 țări** în A1 (2024), **78 țări** în panelul A2 (2015–2024). ESI (26 țări: 25 UE + Turcia) și EPU (19 țări) rămân sub-eșantioane de robustețe.
 2. **Perioada** ✅ decis: A1 = 2024; A2 = 2015–2024.
-3. **Instalarea R** local (sau confirmarea unei instalări existente) — ⬜ singurul lucru rămas înainte de analiza în R.
+3. **R instalat** ✅ (`D:\Apps\R`); **A1 implementată** ✅ în `Aplicatie1/script.R`; urmează **A2**.
 
 ## 8. Următorii pași
 
-1. Confirmarea/instalarea R + RStudio.
-2. Fixarea eșantionului final (țări, ani, variabile) pe baza datelor reale descărcabile.
-3. Construirea folderului `date/` cu dicționar de date.
-4. A1 în R, apoi A2 în R (vezi `PLAN.md` etapele 3–4).
-5. Literature review + infografic PDF + Anexa 1 + arhiva `.zip`.
+1. A1 ✅ (rămân de adăugat tabelele exportate, Jarque–Bera, formă log-log/polynomială și textul de literatură).
+2. A2 în R (`Aplicatie2/script.R`): panel, BP-LM, Hausman, FE țară + timp, erori clusterizate, lag pe X.
+3. Literature review + infografic PDF (8 secțiuni) + Anexa 1 + declarația AI + arhiva `.zip`.
 
 ## 9. Convenții
 

@@ -12,7 +12,7 @@ Analizăm **evoluția în timp, în aceeași țară**, a relației dintre perfor
 
 - **Unități (i):** aceleași 78 țări ca în A1, panel echilibrat 2015–2024 = 780 obs. (`date/a2_panel.csv`); sub-eșantion documentat dacă se include EPU/ESI.
 - **Timp (t):** **2015–2024** (10 ani; alternativ **2014–2023** dacă 2024 are goluri majore în World Bank).
-- **Observații:** ~300–400 observații (panel echilibrat sau aproape echilibrat — verificat și documentat explicit).
+- **Observații:** **780 observații** (78 țări × 10 ani, panel echilibrat — verificat și documentat explicit).
 
 ---
 
@@ -20,15 +20,15 @@ Analizăm **evoluția în timp, în aceeași țară**, a relației dintre perfor
 
 | Tip | Variabilă | Sursă / Cod | Status |
 |---|---|---|---|
-| **Y** | Randament anual indice bursier (% YoY) | World Bank `GFDD.OM.02` / Yahoo Finance | ✅ verificat *(ROU de completat)* |
-| **X interes** | Stabilitate politică (WGI) | World Bank `GV.POLI.ST.ES` | ✅ verificat |
-| **X interes** | Încredere consumatori / ESI | Eurostat (`eurostat`) / OECD CCI | ⬜ de verificat |
+| **Y** | Randament anual indice bursier (% YoY) | World Bank `CM.MKT.INDX.ZG` | ✅ verificat (include ROU; `GFDD.OM.02` e înghețat la 2021) |
+| **X interes** | Stabilitate politică (WGI) | World Bank `GOV_WGI_PV.EST` | ✅ verificat *(codul vechi `GV.POLI.ST.ES` e depășit)* |
+| **X interes** | Încredere consumatori / ESI | Eurostat `ei_bssi_m_r2` | ✅ verificat — 25 țări UE + Turcia în eșantion |
 | **X interes** | Incertitudine politică economică (EPU) | `policyuncertainty.com` (`All_Country_Data.xlsx`) | ✅ ~21 țări (robustețe) |
 | **Control** | Creștere PIB (% anual) | World Bank `NY.GDP.MKTP.KD.ZG` | ✅ verificat |
 | **Control** | Inflație (% anual, CPI) | World Bank `FP.CPI.TOTL.ZG` | ✅ verificat |
 | **Control** | Șomaj (% total) | World Bank `SL.UEM.TOTL.NE.ZS` | ✅ verificat |
 | **Control** | PIB / locuitor (USD) | World Bank `NY.GDP.PCAP.CD` | ✅ verificat |
-| **Control** | Rata dobânzii (%) | World Bank `FR.INR.LEND` *(lipsește UE)* | ⚠️ de completat pentru UE |
+| **Control** | Rata dobânzii (%) | Eurostat `irt_st_m` + World Bank `FR.INR.LEND` | ✅ parțial (acoperire limitată; opțional) |
 | **Transformări** | Logaritmare, standardizare, **X lăgat (`lag 1`, t−1)** | Calculat reproductibil în script R | ⬜ de implementat |
 
 > **De ce `X lăgat (t−1)`?** Pentru a reduce riscul de **cauzalitate inversă / endogeneitate** (încrederea și randamentul se pot influența reciproc în același an).

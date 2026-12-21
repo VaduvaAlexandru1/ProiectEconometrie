@@ -3,12 +3,34 @@ library(dplyr)
 library(ggplot2)
 
 set.seed(2024)
-dir.create("outputs", showWarnings = FALSE)  # folder pentru graficele exportate (infografic)
+
+# Folderul scriptului, ca sa functioneze la fel din RStudio, Rscript sau source(),
+# indiferent de working directory (root-ul proiectului sau Aplicatie1/)
+gaseste_dir_script <- function() {
+  if (requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable()) {
+    p <- rstudioapi::getSourceEditorContext()$path
+    if (nzchar(p)) return(dirname(normalizePath(p)))
+  }
+  args <- commandArgs(trailingOnly = FALSE)
+  file_arg <- grep("^--file=", args, value = TRUE)
+  if (length(file_arg) == 1) {
+    return(dirname(normalizePath(sub("^--file=", "", file_arg))))
+  }
+  for (i in rev(seq_len(sys.nframe()))) {
+    ofile <- sys.frame(i)$ofile
+    if (!is.null(ofile) && nzchar(ofile)) return(dirname(normalizePath(ofile)))
+  }
+  getwd()
+}
+dir_script <- gaseste_dir_script()
+cale_date  <- file.path(dir_script, "..", "date", "a1_cross_section.csv")
+cale_out   <- file.path(dir_script, "outputs")
+dir.create(cale_out, showWarnings = FALSE)  # folder pentru graficele exportate (infografic)
 
 
 ## Se citesc datele
 
-a1 <- read_csv("../date/a1_cross_section.csv", show_col_types = FALSE)
+a1 <- read_csv(cale_date, show_col_types = FALSE)
 dim(a1)
 head(a1)
 
@@ -24,7 +46,7 @@ ggplot(a1, aes(x = y_return)) +
   geom_histogram(bins = 20, fill = "blue", color = "white") +
   labs(title = "Randamentul bursier in 2024 (80 tari)",
        x = "Randament anual (%)", y = "Numar de tari")
-ggsave("outputs/a1_hist_y_return.png", width = 7, height = 4, dpi = 150)
+ggsave(file.path(cale_out, "a1_hist_y_return.png"), width = 7, height = 4, dpi = 150)
 
 # relatie dintre randament si stabilitate politica
 
@@ -33,7 +55,7 @@ ggplot(a1, aes(x = pol_stab, y = y_return)) +
   geom_smooth(method = "lm", se = FALSE, color = "darkred") +
   labs(title = "Randament vs stabilitate politica",
        x = "Stabilitate politica (WGI)", y = "Randament anual (%)")
-ggsave("outputs/a1_scatter_polstab.png", width = 7, height = 4, dpi = 150)
+ggsave(file.path(cale_out, "a1_scatter_polstab.png"), width = 7, height = 4, dpi = 150)
 
 # normalitatea randamentelor
 
@@ -75,7 +97,13 @@ summary(m2)
 # comparam modelele (AIC mai mic = mas compenseaza potrivire si complexitate)
 AIC(m1, m2)
 
-# semnificativ? verificam si robustetea fara Argentina
+# semnificativ? verificam si robustetea fara Argentina (un singur outlier poate schimba concluzia)
+# m1 fara ARG - pentru comparatie cu m1 (inflația devine nesemnificativa: p = 0.76 HC1)
+m1b <- lm(y_return ~ pol_stab + gdp_growth + inflation + gdp_pc,
+          data = filter(a1, country_iso3 != "ARG"))
+lmtest::coeftest(m1b, vcov = sandwich::vcovHC(m1b, type = "HC1"))
+
+# m2 fara ARG - pentru comparatie cu m2 (inflația: p = 0.68 HC1)
 m2b <- lm(y_return ~ pol_stab + gdp_growth + inflation + log_gdp_pc,
           data = filter(a1, country_iso3 != "ARG"))
 lmtest::coeftest(m2b, vcov = sandwich::vcovHC(m2b, type = "HC1"))
@@ -161,9 +189,9 @@ predict(m2, newdata = baseline, interval = "confidence")
 predict(m2, newdata = scenariu, interval = "confidence")
 
 
-## 9. Sub-esantionul ESI (doar tari UE)
+## 9. Sub-esantionul ESI (26 tari cu date ESI: 25 din UE + Turcia)
 a1_esi <- a1 %>% filter(!is.na(esi))
-nrow(a1_esi)                 # 26 tari
+nrow(a1_esi)                 # 26 tari (25 UE + TUR)
 
 # corelatia bruta ESI - randament
 cor(a1_esi$esi, a1_esi$y_return)
@@ -198,7 +226,7 @@ m_ue <- lm(y_return ~ pol_stab + dummy_ue + gdp_growth + inflation + log_gdp_pc,
            data = a1)
 summary(m_ue)
 
-# interactiune: efectul ESI depinde de stabilitatea politica? (doar tari UE cu ESI)
+# interactiune: efectul ESI depinde de stabilitatea politica? (tari cu ESI: 25 UE + TUR)
 m_inter <- lm(y_return ~ esi * pol_stab + gdp_growth + inflation + log_gdp_pc,
               data = a1_esi)
 summary(m_inter)
@@ -219,7 +247,7 @@ c(RMSE = rmse(test$y_return, pred_ols), MAE = mae, MAPE = mape, R2_test = r2_tes
 ggplot(a1, aes(y = y_return)) +
   geom_boxplot(fill = "lightblue") +
   labs(title = "Boxplot - randamentul bursier 2024", y = "Randament anual (%)", x = NULL)
-ggsave("outputs/a1_boxplot_y.png", width = 5, height = 4, dpi = 150)
+ggsave(file.path(cale_out, "a1_boxplot_y.png"), width = 5, height = 4, dpi = 150)
 
 # matricea de corelatii ca heatmap (fara pachet suplimentar)
 cor_m <- cor(a1[, c("y_return", "pol_stab", "gdp_growth", "inflation", "gdp_pc")],
@@ -231,11 +259,11 @@ ggplot(as.data.frame(as.table(cor_m)), aes(Var1, Var2, fill = Freq)) +
                        midpoint = 0, name = "r") +
   labs(title = "Matricea de corelatii", x = NULL, y = NULL) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
-ggsave("outputs/a1_corr_heatmap.png", width = 6, height = 5, dpi = 150)
+ggsave(file.path(cale_out, "a1_corr_heatmap.png"), width = 6, height = 5, dpi = 150)
 
 ## 14. Diagnostic reziduuri (m1)
 
-png("outputs/a1_residuals_m1.png", width = 1200, height = 1000, res = 150)
+png(file.path(cale_out, "a1_residuals_m1.png"), width = 1200, height = 1000, res = 150)
 par(mfrow = c(2, 2))
 plot(m1)
 par(mfrow = c(1, 1))

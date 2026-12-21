@@ -21,14 +21,14 @@ Explicăm **de ce diferă performanța bursieră între țări** într-un singur
 |---|---|---|---|
 | **Y** | Randament anual indice bursier (% YoY) | World Bank `CM.MKT.INDX.ZG` | ✅ verificat *(include ROU; `GFDD.OM.02` e înghețat la 2021)* |
 | **X interes** | Stabilitate politică (WGI) | World Bank `GOV_WGI_PV.EST` | ✅ verificat *(cod vechi: `GV.POLI.ST.ES`, depășit)* |
-| **X interes** | Încredere consumatori / ESI | Eurostat `ei_bssi_m_r2` | ✅ verificat (doar țări UE) |
+| **X interes** | Încredere consumatori / ESI | Eurostat `ei_bssi_m_r2` | ✅ verificat (25 țări UE + Turcia în A1; LVA/MLT lipsă) |
 | **X interes** | Incertitudine politică economică (EPU) | `policyuncertainty.com` (`All_Country_Data.xlsx`) | ✅ ~21 țări (robustețe) |
 | **Control** | Creștere PIB (% anual) | World Bank `NY.GDP.MKTP.KD.ZG` | ✅ verificat |
 | **Control** | Inflație (% anual, CPI) | World Bank `FP.CPI.TOTL.ZG` | ✅ verificat |
 | **Control** | Șomaj (% total) | World Bank `SL.UEM.TOTL.NE.ZS` | ✅ verificat |
 | **Control** | PIB / locuitor (USD) | World Bank `NY.GDP.PCAP.CD` | ✅ verificat |
 | **Control** | Rata dobânzii (%) | Eurostat `irt_st_m` + World Bank `FR.INR.LEND` | ✅ parțial (acoperire limitată) |
-| **Dummy** | Regiune / UE vs non-UE, an electoral | Construit în script R | ⬜ de creat |
+| **Dummy** | Regiune / UE vs non-UE, an electoral | Construit în script R | ✅ `dummy_ue` creat în script (26 țări UE în eșantion) |
 
 *Transformări documentate:* logaritmare (unde are sens economic, ex. `log(PIB/locuitor)`), standardizare (z-score) pentru Ridge/Lasso/Elastic Net, tratarea explicită a valorilor lipsă și a outlierilor.
 
@@ -82,9 +82,9 @@ Toate cele **6 secțiuni** cerute de [cerinte econoemtrie 2026-2027.pdf](../ceri
 
 ## Livrabile A1 (checklist)
 
-- [ ] Extrasul de date `date/a1_cross_section.csv` + documentarea surselor în `date/DICTIONAR_DATE.md`
-- [ ] Secțiunea A1 din scriptul R, comentată și complet reproductibilă
-- [ ] Grafice PNG și tabele în `outputs/` (EDA, corelații, diagnostic reziduuri, comparație OLS vs ML, scenariu prognoză)
+- [x] Extrasul de date `date/a1_cross_section.csv` + documentarea surselor în `date/DICTIONAR_DATE.md`
+- [x] Secțiunea A1 din scriptul R, comentată și complet reproductibilă (rulează din orice working directory)
+- [ ] Grafice PNG și tabele în `outputs/` (EDA, corelații, diagnostic reziduuri, comparație OLS vs ML, scenariu prognoză) — graficele există; tabelele lipsesc
 - [ ] Secțiunea A1 integrată în infograficul PDF final
 
 ### Ce trebuie să putem explica la verificarea orală (30p)
@@ -99,16 +99,17 @@ Toate cele **6 secțiuni** cerute de [cerinte econoemtrie 2026-2027.pdf](../ceri
 
 **Rezultate empirice (80 țări, 2024):**
 - **Randamentele nu sunt Gauss-iene**: histogramă asimetrică, coadă lungă (de la −31% Brazilia la +74% Kenya), QQ-plot cu abateri la capete, Shapiro–Wilk pe reziduuri p = 0.002 → cozi groase.
-- **OLS explică foarte puțin**: R² = 7.8% (ajustat 2.9%), niciun coeficient semnificativ, test F p = 0.19. `pol_stab` are semn negativ (−4.3) dar p = 0.25 → nu susținem că riscul politic mișcă randamentele.
-- **Diagnostice**: heteroscedasticitate (Breusch–Pagan p = 0.0002 → erori HC1), fără multicoliniaritate (VIF < 1.6), reziduuri nenormale.
-- **Fragilitate demonstrată**: cu erori robuste inflația părea semnificativă (p = 0.03), dar la eliminarea Argentinei devine nesemnificativă (p = 0.76) → un singur outlier schimba concluzia.
+- **OLS explică foarte puțin**: în modelul de bază m1, R² = 7,8% (ajustat 2,9%), niciun coeficient semnificativ, test F p = 0,19; `pol_stab` are semn negativ (−4,3) dar p = 0,25 → nu susținem că riscul politic mișcă randamentele. Modelul m2 (log pe PIB/locuitor) e ușor preferat de AIC (712,4 vs 713,6): R² = 9,1% (ajustat 4,2%), F p = 0,12; rămâne modelul folosit pentru scenariul de prognoză.
+- **Diagnostice**: heteroscedasticitate (Breusch–Pagan p = 0,0002 → erori HC1), fără multicoliniaritate (VIF < 1,6), reziduuri nenormale.
+- **Fragilitate demonstrată**: cu erori robuste HC1 inflația părea semnificativă în m1 (p = 0,033); la eliminarea Argentinei devine nesemnificativă (m1 fără ARG: p = 0,76; m2 fără ARG: p = 0,68) → un singur outlier schimba concluzia.
 - **Putere predictivă nulă**: test RMSE = 19.3 vs σ ≈ 20.3; 10-fold CV RMSE mediu = 20.4 (fold-uri între 10.8 și 29.3). Lasso aduce toți coeficienții la 0; Ridge/Lasso/Elastic Net (RMSE ≈ 20.1) nu bat OLS semnificativ.
 - **Sub-eșantioane de încredere** (variabilele care definesc tema):
-  - **ESI** (26 țări UE): corelație +0.24, dar coeficient 0.028 (p = 0.97), R² ajustat −5.7% → zero putere explicativă;
-  - **EPU** (19 țări): corelație +0.06 (contrar semnului așteptat), coeficient 0.026 (p = 0.50), R² ajustat 4% → nimic;
+  - **ESI** (26 țări cu date ESI: 25 UE + Turcia): corelație +0,24, dar coeficient 0,028 (p = 0,97), R² ajustat −5,7% → zero putere explicativă;
+  - **EPU** (19 țări): corelație +0,06 (contrar semnului așteptat), coeficient 0,026 (p = 0,50), R² ajustat 4% → nimic;
   - nici încrederea (ESI), nici incertitudinea (EPU) nu schimbă concluzia: rezultatul de zgomot e robust și aici (N mic → „nu găsim dovezi de semnal", nu „am dovedit absența").
 - **Dummy UE și interacțiune**: dummy UE = −2.64 (p = 0.63) → fără diferență semnificativă UE vs non-UE; interacțiunea `esi × pol_stab` = 2.26 (p = 0.23; HC1: 0.16), R² ajustat −2.7% → efectul încrederii nu depinde semnificativ de stabilitatea politică.
-- **Metrici pe setul de test**: MAPE = 101.6% (instabilă — Y are valori negative și aproape de 0, deci se interpretează cu prudență), R² out-of-sample = 0.045.
+- **Metrici pe setul de test**: MAPE = 101,6% (instabilă — Y are valori negative și aproape de 0, deci se interpretează cu prudență), R² out-of-sample = 0,045.
+- **Scenariu de prognoză (m2, la mediane)**: randament prezis 4,3% (IC 95%: −0,3…9,0); cu `pol_stab` +0,5 puncte → 3,4% (−3,2…9,9), deci efectul nu e semnificativ (coeficientul `pol_stab` e negativ).
 
 **Interpretare (semnal vs zgomot):** variația randamentelor între țări e dominată de componenta neexplicată; semnalele macro observabile explică sub o zecime, iar modelele ML nu găsesc structură previzibilă. Rezultatul susține **ipoteza zgomotului agregat**, nu pe cea de semnal puternic.
 

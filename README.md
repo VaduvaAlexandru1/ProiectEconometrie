@@ -39,7 +39,7 @@ Conform [cerinte econoemtrie 2026-2027.pdf](cerinte%20econoemtrie%202026-2027.pd
 - [x] Actualizarea planului și a README-urilor pentru execuție clară
 - [x] **Etapa 1:** Eșantionul final confirmat + toate sursele verificate (`CM.MKT.INDX.ZG`, `GOV_WGI_PV.EST`, ESI și dobânzi Eurostat)
 - [x] **Etapa 2:** Folderul `date/` creat (`raw/`, `panel_master.csv`, `a1_cross_section.csv`, `a2_panel.csv`, `DICTIONAR_DATE.md`) — 80 țări în A1, 780 obs. în A2
-- [ ] **Etapa 3:** Implementarea și validarea A1 în R (EDA, Gauss, OLS, train/test + CV, extindere, Ridge/Lasso/Elastic Net)
+- [x] **Etapa 3:** A1 implementată în R (`Aplicatie1/script.R` + 5 grafice în `Aplicatie1/outputs/`) — EDA, Gauss (Shapiro), OLS, train/test + CV, extindere (log, dummy UE, interacțiune, scenariu), Ridge/Lasso/Elastic Net, sub-eșantioane ESI/EPU
 - [ ] **Etapa 4:** Implementarea și validarea A2 în R (panel, BP-LM, Hausman, FE țară+timp, erori clusterizate)
 - [ ] **Etapa 5:** Literature review (5–10 articole din ultimii 5 ani), infografic PDF, Anexa 1 + declarație AI, arhiva `.zip`
 
@@ -48,5 +48,5 @@ Conform [cerinte econoemtrie 2026-2027.pdf](cerinte%20econoemtrie%202026-2027.pd
 ## De unde începem azi?
 
 1. ✅ Sursele de date sunt verificate (20 dec 2026) — vezi `PLAN.md` §3.
-2. ⬜ Ne asigurăm că avem **R / RStudio** instalat local pentru a putea rula și testa scripturile cap-coadă.
-3. ✅ Folderul `date/` e gata cu dicționar clar al coloanelor → urmează A1 și A2 în R.
+2. ✅ R 4.6.2 instalat local (`D:\Apps\R`) și RStudio (`D:\Apps\RStudio\rstudio.exe`); pachetele A1 instalate.
+3. ✅ Folderul `date/` e gata cu dicționar clar al coloanelor; **A1 e implementată** → urmează A2.

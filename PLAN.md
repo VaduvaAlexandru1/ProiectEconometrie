@@ -21,9 +21,9 @@ Aceleași variabile de bază, dar **structuri de date, metode și interpretări 
 
 ### Etapa 1 — Fixarea eșantionului și verificarea surselor (0,5–1 zi)
 - [x] **Unitatea de analiză:** țară — eșantionul real construit: **80 țări** în A1 (2024) și **78 țări** în panelul A2 (2015–2024).
-- [ ] **Fereastra temporală:** A1 = **2024** (sau 2023 dacă 2024 are goluri majore în World Bank); A2 = **2015–2024** (sau 2014–2023).
+- [x] **Fereastra temporală:** A1 = **2024**; A2 = **2015–2024**.
 - [x] Verificarea surselor (20 dec 2026): **ESI** ✅ Eurostat `ei_bssi_m_r2`; **rata dobânzii UE** ✅ Eurostat `irt_st_m`; **indicele BET** nu mai e necesar — Y vine din `CM.MKT.INDX.ZG` (include ROU).
-- [ ] Confirmarea instalării locale **R / RStudio** (necesar pentru execuție și verificare).
+- [x] Confirmarea instalării locale **R / RStudio**: R 4.6.2 în `D:\Apps\R`, RStudio în `D:\Apps\RStudio\rstudio.exe`; pachete A1 instalate.
 
 **Criteriu de „gata”:** listă fixă de țări, perioadă și variabile pentru care există date reale și verificabile.
 
@@ -43,13 +43,15 @@ date/
 
 ### Etapa 3 — Aplicația 1 în R (2–3 zile)
 Acoperă toate cele 6 cerințe oficiale din PDF (detalii în [Aplicatie1/README.md](Aplicatie1/README.md)):
-- [ ] EDA, statistici descriptive, distribuții, corelații + documentarea transformărilor;
-- [ ] Diagnostic „Gauss” (Jarque–Bera, Shapiro–Wilk, discuție random walk / EMH);
-- [ ] OLS multiplu + validare ipoteze (BP, VIF, normalitate) + erori robuste (`sandwich`);
-- [ ] Split **70/30 train/test** + **k-fold cross-validation** (pentru stabilitate la N mic) → RMSE, MAE, MAPE, R² ajustat;
-- [ ] Extindere funcțională (log/polinomial, dummy, interacțiune) + scenariu de prognoză;
-- [ ] Regularizare ML (`glmnet`: Ridge, Lasso, Elastic Net) + comparație cu OLS optim;
+- [x] EDA, statistici descriptive, distribuții, corelații + documentarea transformărilor;
+- [x] Diagnostic „Gauss” (Shapiro–Wilk pe randamente și reziduuri; discuție random walk / EMH — de completat textul);
+- [x] OLS multiplu + validare ipoteze (BP, VIF, normalitate) + erori robuste (`sandwich`);
+- [x] Split **70/30 train/test** + **k-fold cross-validation** (pentru stabilitate la N mic) → RMSE, MAE, MAPE, R² (out-of-sample);
+- [x] Extindere funcțională (log pe PIB/locuitor, dummy UE, interacțiune `esi × pol_stab`) + scenariu de prognoză;
+- [x] Regularizare ML (`glmnet`: Ridge, Lasso, Elastic Net) + comparație cu OLS optim;
 - [ ] *(Opțional)* PCA / K-Means sau Random Forest / Gradient Boosting.
+
+*Notă: A1 e implementată în `Aplicatie1/script.R` și rulează cap-coadă din orice working directory. Rămân de adăugat: export tabele în `outputs/`, Jarque–Bera, formă log-log/polynomială și textul de literatură.*
 
 ### Etapa 4 — Aplicația 2 în R (2 zile)
 Acoperă toate cele 6 specificații oficiale din PDF (detalii în [Aplicatie2/README.md](Aplicatie2/README.md)):
@@ -89,7 +91,7 @@ Acoperă toate cele 6 specificații oficiale din PDF (detalii în [Aplicatie2/RE
 | **Control** | Șomaj (% total) | World Bank `SL.UEM.TOTL.NE.ZS` | ✅ verificat |
 | **Control** | PIB / locuitor (USD) | World Bank `NY.GDP.PCAP.CD` | ✅ verificat |
 | **Control** | Rata dobânzii (%) | Eurostat `irt_st_m` (rate bănești, UE) + World Bank `FR.INR.LEND` (global, parțial) | ✅ Eurostat verificat *(RO: 5.62% DTD)*; WB rămâne fallback parțial |
-| **Dummy** | Criză (2020, 2022), an electoral, regiune / UE | Construit reproductibil în script | ⬜ de creat |
+| **Dummy** | Criză (2020, 2022), an electoral, regiune / UE | Construit reproductibil în script | ✅ `dummy_ue` creat în A1; restul pentru A2 |
 
 *Surse opționale din cerință:* BNR, INSSE, GESIS / Eurobarometru (dacă se dorește studiu de caz pentru România).
 
