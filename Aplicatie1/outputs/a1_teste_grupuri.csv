@@ -1,0 +1,5 @@
+"test","restrictii","df_num","df_den","F_stat","p_value","medie_y_UE","medie_y_non_UE","decizie"
+"Chow clasic complet (intercept + pante)","dummy_ue = 0 si cele 4 interactiuni = 0",5,70,0.23738567814284,0.9446894134885,0.388142883732836,8.57997635082702,"Nu respingem egalitatea structurii intre UE si non-UE la niciun prag uzual"
+"Chow clasic doar pante","cele 4 interactiuni cu dummy_ue = 0",4,70,0.240327425700705,0.914564538740643,0.388142883732836,8.57997635082702,"Nu respingem egalitatea structurii intre UE si non-UE la niciun prag uzual"
+"Wald robust HC1 complet (intercept + pante)","dummy_ue = 0 si cele 4 interactiuni = 0",5,70,0.719762036119606,0.610773455168132,0.388142883732836,8.57997635082702,"Nu respingem egalitatea structurii intre UE si non-UE la niciun prag uzual"
+"Wald robust HC1 doar pante","cele 4 interactiuni cu dummy_ue = 0",4,70,0.843258409951088,0.50248892070402,0.388142883732836,8.57997635082702,"Nu respingem egalitatea structurii intre UE si non-UE la niciun prag uzual"

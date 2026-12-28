@@ -15,8 +15,9 @@
 | [Aplicatie2/README.md](Aplicatie2/README.md) | ✅ actualizat | Ghid Aplicația 2 — regresie pe date panel (6 cerințe PDF) |
 | [cerinte econoemtrie 2026-2027.pdf](cerinte%20econoemtrie%202026-2027.pdf) | 📄 sursă oficială | Cerințe oficiale, reguli AI, Anexa 1 |
 | `date/` | ✅ creat 20 dec 2026 | Date brute (`raw/`), CSV-uri curate (master / A1 / A2), dicționar + colector |
-| `Aplicatie1/script.R` *(+ `Aplicatie2/script.R` pentru A2)* | ✅ A1 creat | Script R comentat, complet reproductibil cap-coadă |
-| `Aplicatie1/outputs/` | ✅ A1 creat | Grafice PNG și tabele exportate din R pentru infografic |
+| [Aplicatie1/script.R](Aplicatie1/script.R) | ✅ A1 extins și validat | Script R comentat, complet reproductibil cap-coadă (rulează din orice working directory, fără `setwd()` și fără `Rplots.pdf`) |
+| `Aplicatie1/outputs/` | ✅ 10 PNG + 17 CSV | 10 grafice PNG și 17 tabele CSV exportate din R pentru infografic |
+| [LITERATURA.md](LITERATURA.md) | ✅ sinteză A1 redactată | Literature review A1 (8 studii 2022–2026 + Baker & Wurgler 2006): date, metodă, magnitudini verificate, semne ex ante, verdict „confirmă / infirmă”, APA 7 — de integrat în infografic |
 | `infografic/` | ⬜ de creat | Infograficul PDF final (A4/A3) + Anexa 1 completată |
 
 ---
@@ -39,9 +40,10 @@ Conform [cerinte econoemtrie 2026-2027.pdf](cerinte%20econoemtrie%202026-2027.pd
 - [x] Actualizarea planului și a README-urilor pentru execuție clară
 - [x] **Etapa 1:** Eșantionul final confirmat + toate sursele verificate (`CM.MKT.INDX.ZG`, `GOV_WGI_PV.EST`, ESI și dobânzi Eurostat)
 - [x] **Etapa 2:** Folderul `date/` creat (`raw/`, `panel_master.csv`, `a1_cross_section.csv`, `a2_panel.csv`, `DICTIONAR_DATE.md`) — 80 țări în A1, 780 obs. în A2
-- [x] **Etapa 3:** A1 implementată în R (`Aplicatie1/script.R` + 5 grafice în `Aplicatie1/outputs/`) — EDA, Gauss (Shapiro), OLS, train/test + CV, extindere (log, dummy UE, interacțiune, scenariu), Ridge/Lasso/Elastic Net, sub-eșantioane ESI/EPU
+- [x] **Etapa 3:** A1 implementată și extinsă complet în R (`Aplicatie1/script.R` + **10 grafice PNG** și **17 tabele CSV** în `Aplicatie1/outputs/`) — EDA, Gauss (Shapiro + Jarque–Bera, rezultat non-gaussian), OLS + diagnostice complete (RESET, Cook, VIF, BP, White, HC1, Wald F), train/test + CV clasic + CV imbricat OOF + stabilitate pe 10 seed-uri, extindere (polinom, centrare, dummy UE + Chow/Wald, interacțiune + efecte marginale, scenariu cu ambele IC), Ridge/Lasso/Elastic Net, sub-eșantioane ESI/EPU
 - [ ] **Etapa 4:** Implementarea și validarea A2 în R (panel, BP-LM, Hausman, FE țară+timp, erori clusterizate)
 - [ ] **Etapa 5:** Literature review (5–10 articole din ultimii 5 ani), infografic PDF, Anexa 1 + declarație AI, arhiva `.zip`
+  - [x] Literature review pentru A1 redactat în [LITERATURA.md](LITERATURA.md) (8 studii 2022–2026 + Baker & Wurgler 2006), de integrat în infografic
 
 ---
 
@@ -50,3 +52,4 @@ Conform [cerinte econoemtrie 2026-2027.pdf](cerinte%20econoemtrie%202026-2027.pd
 1. ✅ Sursele de date sunt verificate (20 dec 2026) — vezi `PLAN.md` §3.
 2. ✅ R 4.6.2 instalat local (`D:\Apps\R`) și RStudio (`D:\Apps\RStudio\rstudio.exe`); pachetele A1 instalate.
 3. ✅ Folderul `date/` e gata cu dicționar clar al coloanelor; **A1 e implementată** → urmează A2.
+4. ✅ Literatura A1 este redactată în [LITERATURA.md](LITERATURA.md) (8 articole 2022–2026 + fundamentul clasic Baker & Wurgler 2006, bibliografie APA 7 verificată Crossref, semne ex ante și verdict „confirmă / infirmă”), gata de integrat în infografic.

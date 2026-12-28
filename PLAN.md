@@ -46,12 +46,12 @@ Acoperă toate cele 6 cerințe oficiale din PDF (detalii în [Aplicatie1/README.
 - [x] EDA, statistici descriptive, distribuții, corelații + documentarea transformărilor;
 - [x] Diagnostic „Gauss” (Shapiro–Wilk pe randamente și reziduuri; discuție random walk / EMH — de completat textul);
 - [x] OLS multiplu + validare ipoteze (BP, VIF, normalitate) + erori robuste (`sandwich`);
-- [x] Split **70/30 train/test** + **k-fold cross-validation** (pentru stabilitate la N mic) → RMSE, MAE, MAPE, R² (out-of-sample);
+- [x] Split **70/30 train/test** + **k-fold cross-validation** (pentru stabilitate la N mic; extins cu CV imbricat OOF și 10 seed-uri) → RMSE, MAE, MAPE *(calculat doar ilustrativ — invalid la Y care trece prin 0)*, R² (out-of-sample);
 - [x] Extindere funcțională (log pe PIB/locuitor, dummy UE, interacțiune `esi × pol_stab`) + scenariu de prognoză;
 - [x] Regularizare ML (`glmnet`: Ridge, Lasso, Elastic Net) + comparație cu OLS optim;
 - [ ] *(Opțional)* PCA / K-Means sau Random Forest / Gradient Boosting.
 
-*Notă: A1 e implementată în `Aplicatie1/script.R` și rulează cap-coadă din orice working directory. S-au adăugat exportul de tabele în `outputs/`, Jarque–Bera și forma polinomială; rămâne textul de literatură și infograficul.*
+*Notă: A1 este implementată și extinsă complet în `Aplicatie1/script.R` (17 tabele CSV + 10 grafice PNG în `Aplicatie1/outputs/`, reproductibil 100% din orice working directory, fără `setwd()` și fără `Rplots.pdf`). Literature review-ul A1 este redactat în [LITERATURA.md](LITERATURA.md) (semne așteptate *ex ante* + verdict „confirmă / infirmă”). Rămâne doar integrarea rezultatelor A1 și a literaturii în infografic.*
 
 ### Etapa 4 — Aplicația 2 în R (2 zile)
 Acoperă toate cele 6 specificații oficiale din PDF (detalii în [Aplicatie2/README.md](Aplicatie2/README.md)):
@@ -64,6 +64,7 @@ Acoperă toate cele 6 specificații oficiale din PDF (detalii în [Aplicatie2/RE
 
 ### Etapa 5 — Teorie, Infografic PDF și `.zip` final (2 zile)
 - [ ] **Literature review:** 5–10 articole științifice recente (**ultimii 5 ani**) pe încredere / risc politic / EPU și piețe bursiere, cu citări corecte.
+  - [x] Literature review redactat în [LITERATURA.md](LITERATURA.md) (8 studii 2022–2026 + Baker & Wurgler 2006, APA 7 verificat Crossref, magnitudini din texte integrale/tabele, semne ex ante și tabel „confirmă / infirmă”), de integrat în infografic
 - [ ] **Infografic PDF (A4/A3)** — realizat în Canva / R Markdown / Quarto, **auto-explicativ** (fără prezentare orală), cu cele **8 secțiuni obligatorii**:
   1. Tema (titlul), autorii, coordonatorul, anul universitar;
   2. Introducere (motivația temei + modul de lucru);
