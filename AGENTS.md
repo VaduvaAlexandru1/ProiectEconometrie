@@ -61,6 +61,7 @@ Detaliile complete sunt în `PLAN.md` §3. Pe scurt:
 | S3 | OpenCode | Preluarea sesiunii S2; ștergerea cookie-ului `.moodle_session`; verificarea INDEX-urilor (30/38 fișiere); eliminarea a 9 duplicate identice din `Seminarii` (−32.6 MB) și regenerarea INDEX-ului (29 fișiere). |
 | S4 | OpenCode | Verificarea surselor reale de date (20 dec 2026): `CM.MKT.INDX.ZG` înlocuiește `GFDD.OM.02` (înghețat la 2021), `GOV_WGI_PV.EST` înlocuiește `GV.POLI.ST.ES`, Eurostat ESI + dobânzi funcționale. Construit `date/` (colector + CSV-uri + dicționar): eșantion **80 țări** în A1 (2024) și **78 țări × 10 ani = 780 obs.** în A2. |
 | S5 | OpenCode | Instalat R 4.6.2 + RStudio; implementat A1 în `Aplicatie1/script.R` (EDA, OLS, diagnostic, train/test, CV, glmnet, ESI/EPU, dummy UE, interacțiune, scenariu, 5 grafice) + concluzii în `Aplicatie1/README.md`; bibliografie cu 13 DOI-uri verificate; mutat pe `main` și șters `master` (local + remote). |
+| S6 | OpenCode | Generat `Anexa1.docx` + `Anexa1.pdf` (2 pagini): autoevaluare 34/33/33%, declarația AI, activități bifate, tabel instrumente (Claude Opus 5.5, DeepSeek V4.1 Flash 1214, Nemotron 3 Ultra, SubQ Savant 1.4), verificări și semnături. Rămâne de completat numele studenților/profesorului și de semnat. |
 
 Dump-urile brute ale conversațiilor sunt în `context/` (gitignored, doar local).
 

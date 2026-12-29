@@ -17,7 +17,8 @@
 | `date/` | ✅ creat 20 dec 2026 | Date brute (`raw/`), CSV-uri curate (master / A1 / A2), dicționar + colector |
 | `Aplicatie1/script.R` *(+ `Aplicatie2/script.R` pentru A2)* | ✅ A1 creat | Script R comentat, complet reproductibil cap-coadă |
 | `Aplicatie1/outputs/` | ✅ A1 creat | Grafice PNG și tabele exportate din R pentru infografic |
-| `infografic/` | ⬜ de creat | Infograficul PDF final (A4/A3) + Anexa 1 completată |
+| `infografic/` | ⬜ de creat | Infograficul PDF final (A4/A3) |
+| [Anexa1.docx](Anexa1.docx) / [Anexa1.pdf](Anexa1.pdf) | ✅ creat 29 dec 2026 | Anexa 1 completată (date generale, autoevaluare 34/33/33%, declarație + tabel AI cu 4 instrumente); de semnat și de completat numele
 
 ---
 
