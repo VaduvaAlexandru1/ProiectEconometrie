@@ -1,0 +1,13 @@
+Am rugamintea sa incarcati pe platforma(unul dintre membrii echipei) o arhiva ce trebuie sa contina:
+
+--setul de date utilizat.
+
+-articolele folosite.
+
+--scriptul R.
+
+--prezentarea (optional, aceasta se incarca obligatoriu la deadline-ul final).
+
+-anexa 1(a se citi cerintele de proiect).
+
+Denumirea arhivei trebuie sa fie de forma: grupa_Nume1_Nume2_Nume3
